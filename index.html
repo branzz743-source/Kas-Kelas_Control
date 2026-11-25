@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="theme-color" content="#faf8f5"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="KK Control"/>
+<title>KasKelas Control</title>
+<link rel="manifest" href="manifest.json"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#faf8f5; --sf:#ffffff; --sf2:#f5f3ef; --tx:#1a1815; --tx2:#57534e; --mu:#78716c; --bd:#e8e2d8;
+  --accent:#b45309; --accent-d:#92400e; --accent-l:#fef3c7;
+  --ok:#4d7c0f; --ok-bg:#f0fdf4; --ok-bd:#bbf7d0;
+  --er:#b91c1c; --er-bg:#fef2f2; --er-bd:#fecaca;
+  --warn:#b45309; --warn-bg:#fffbeb; --warn-bd:#fde68a;
+  --info:#1d4ed8; --info-bg:#eff6ff; --info-bd:#bfdbfe;
+  --sh-xs:0 1px 2px rgba(26,24,21,.04);
+  --sh-sm:0 1px 3px rgba(26,24,21,.06),0 1px 2px rgba(26,24,21,.04);
+  --sh:0 4px 12px rgba(26,24,21,.05);
+  --sh-lg:0 12px 32px rgba(26,24,21,.08);
+  --r-sm:8px; --r:12px; --r-lg:16px; --r-xl:20px;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#12100e; --sf:#1c1917; --sf2:#292524; --tx:#fafaf9; --tx2:#a8a29e; --mu:#78716c; --bd:#292524;
+  --accent-l:#451a03; --ok-bg:rgba(77,124,15,.15); --ok-bd:rgba(77,124,15,.3);
+  --er-bg:rgba(185,28,28,.15); --er-bd:rgba(185,28,28,.3);
+  --warn-bg:rgba(180,83,9,.15); --warn-bd:rgba(180,83,9,.35);
+  --info-bg:rgba(29,78,216,.15); --info-bd:rgba(29,78,216,.35);
+  --sh-xs:0 1px 2px rgba(0,0,0,.4); --sh-sm:0 1px 3px rgba(0,0,0,.5);
+  --sh:0 4px 12px rgba(0,0,0,.4); --sh-lg:0 12px 32px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+/* light-only */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--tx);font:15px/1.55 'Inter',-apple-system,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.011em}
+body{overflow:hidden;position:relative}
+#app{height:100%;overflow-y:auto;overflow-x:hidden;padding:0 16px 96px;max-width:560px;margin:0 auto;-webkit-overflow-scrolling:touch;position:relative;z-index:1}
+#splash{position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;transition:opacity .4s}
+#splash.hide{opacity:0;pointer-events:none}
+.splash-logo{width:72px;height:72px;border-radius:20px;background:linear-gradient(145deg,#78350f,#b45309);display:grid;place-items:center;color:#fff;font-family:'Fraunces',serif;font-size:28px;font-weight:700;box-shadow:var(--sh-lg);margin-bottom:16px}
+.splash-title{font-family:'Fraunces',serif;font-size:22px;font-weight:600;letter-spacing:-.3px}
+.splash-sub{color:var(--mu);font-size:13px;margin-top:6px}
+
+.top{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:14px 0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);margin:0 -16px;padding-left:16px;padding-right:16px;border-bottom:1px solid var(--bd)}
+.brand{display:flex;gap:12px;align-items:center;min-width:0}
+.brand-ico{width:36px;height:36px;border-radius:10px;background:linear-gradient(145deg,#78350f,#b45309);display:grid;place-items:center;color:#fff;font-family:'Fraunces',serif;font-size:14px;font-weight:700;flex-shrink:0}
+.brand b{display:block;line-height:1.2;font-weight:600;font-size:15.5px;font-family:'Fraunces',serif;letter-spacing:-.02em}
+.brand small{display:block;font-size:11.5px;color:var(--mu);margin-top:1px}
+.rt{display:flex;align-items:center;gap:4px}
+.ib{border:0;background:transparent;color:var(--tx2);width:38px;height:38px;border-radius:10px;display:grid;place-items:center;cursor:pointer;transition:.15s}
+.ib:hover{background:var(--sf2);color:var(--accent)}
+.ib:active{transform:scale(.94)}
+
+.hero{background:linear-gradient(135deg,#1a1815 0%,#2a241c 100%);color:#fff;border-radius:var(--r-xl);padding:22px 20px;position:relative;overflow:hidden;border:1px solid #2a2620;box-shadow:var(--sh-lg);margin:12px 0 16px}
+.hero::before{content:"";position:absolute;top:-30%;right:-10%;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(180,83,9,.35) 0%,transparent 70%);pointer-events:none}
+.hero small{opacity:.7;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase}
+.hero .big{font-family:'Fraunces',serif;font-size:28px;font-weight:600;margin:6px 0 4px;letter-spacing:-.02em}
+.hero .meta{font-size:13px;opacity:.75;position:relative;z-index:1}
+.sa-online{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.18)}
+.sa-online.on{background:rgba(77,124,15,.25);border-color:rgba(187,247,208,.35)}
+.sa-online::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-lg);padding:16px;margin-bottom:12px;box-shadow:var(--sh-xs)}
+.card h3{font-size:13.5px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.card h3 .left{display:flex;align-items:center;gap:8px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13.5px}
+.row:last-child{border-bottom:0;padding-bottom:0}
+.row .dim{color:var(--tx2)}
+.row .val{font-weight:600;text-align:right}
+.sep{font-size:11.5px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;margin:18px 0 10px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+@media(min-width:420px){.grid4{grid-template-columns:1fr 1fr 1fr 1fr}}
+.statbox{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:14px 12px;text-align:center;box-shadow:var(--sh-xs)}
+.statbox .n{font-family:'Fraunces',serif;font-size:22px;font-weight:600;line-height:1.1;letter-spacing:-.02em}
+.statbox .l{font-size:11px;color:var(--mu);margin-top:4px;font-weight:500}
+.statbox.warn{border-color:var(--warn-bd);background:var(--warn-bg)}
+.statbox.err{border-color:var(--er-bd);background:var(--er-bg)}
+.statbox.ok{border-color:var(--ok-bd);background:var(--ok-bg)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);padding:11px 16px;border-radius:12px;font-size:13.5px;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:linear-gradient(145deg,#92400e,#b45309);color:#fff;border-color:transparent;box-shadow:0 2px 8px rgba(180,83,9,.25)}
+.btn.pri:hover{filter:brightness(1.05)}
+.btn.red{background:var(--er-bg);color:var(--er);border-color:var(--er-bd)}
+.btn.ghost{background:transparent}
+.btn.full{width:100%}
+.btn:disabled{opacity:.5;pointer-events:none}
+.btn svg{width:16px;height:16px;flex-shrink:0}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.badge.on{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-bd)}
+.badge.trial{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd)}
+.badge.off{background:var(--er-bg);color:var(--er);border:1px solid var(--er-bd)}
+.badge.muted{background:var(--sf2);color:var(--mu);border:1px solid var(--bd)}
+.badge.info{background:var(--info-bg);color:var(--info);border:1px solid var(--info-bd)}
+
+.f{margin-bottom:12px}
+.f label{display:block;font-size:12px;font-weight:600;color:var(--tx2);margin-bottom:5px}
+.f input,.f select,.f textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--sf);color:var(--tx);font:inherit;outline:none;transition:border .15s}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(180,83,9,.12)}
+.f textarea{min-height:88px;resize:vertical}
+
+.list-item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--bd);border-radius:var(--r);background:var(--sf);margin-bottom:8px;cursor:pointer;transition:.15s}
+.list-item:active{transform:scale(.99)}
+.list-item:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--bd))}
+.list-item .ico{width:40px;height:40px;border-radius:10px;background:var(--sf2);display:grid;place-items:center;font-family:'Fraunces',serif;font-weight:700;color:var(--accent);flex-shrink:0;font-size:14px}
+.list-item .meta{flex:1;min-width:0}
+.list-item .meta b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-item .meta span{display:block;font-size:12px;color:var(--mu);margin-top:2px}
+.list-item .right{text-align:right;flex-shrink:0}
+
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:7px 12px;border-radius:999px;border:1px solid var(--bd);background:var(--sf);font-size:12.5px;font-weight:600;color:var(--tx2);cursor:pointer;transition:.15s}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.search{position:relative;margin-bottom:12px}
+.search input{width:100%;padding:11px 12px 11px 38px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);color:var(--tx);font:inherit}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mu);pointer-events:none}
+
+.banner{padding:10px 14px;border-radius:12px;font-size:12.5px;margin:10px 0 12px;display:flex;gap:10px;align-items:flex-start;line-height:1.4}
+.banner.warn{background:var(--warn-bg);border:1px solid var(--warn-bd);color:var(--warn)}
+.banner.err{background:var(--er-bg);border:1px solid var(--er-bd);color:var(--er)}
+.banner.ok{background:var(--ok-bg);border:1px solid var(--ok-bd);color:var(--ok)}
+.banner.info{background:var(--info-bg);border:1px solid var(--info-bd);color:var(--info)}
+.banner b{font-weight:700}
+
+.timeline{position:relative;padding-left:18px}
+.timeline::before{content:"";position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:var(--bd)}
+.tl-item{position:relative;padding:0 0 14px 0}
+.tl-item::before{content:"";position:absolute;left:-15px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--accent);border:2px solid var(--sf);box-shadow:0 0 0 1px var(--bd)}
+.tl-item .t{font-size:13px;font-weight:500}
+.tl-item .d{font-size:11.5px;color:var(--mu);margin-top:2px}
+
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.quick .btn{padding:14px 12px;flex-direction:column;gap:6px;font-size:12px}
+.quick .btn svg{width:20px;height:20px}
+
+.empty{text-align:center;padding:36px 20px;color:var(--mu)}
+.empty .eico{width:56px;height:56px;border-radius:16px;background:var(--sf2);display:grid;place-items:center;margin:0 auto 14px;color:var(--mu)}
+.empty b{display:block;color:var(--tx);font-size:15px;margin-bottom:4px}
+.empty p{font-size:13px;line-height:1.5}
+
+.skel{background:linear-gradient(90deg,var(--sf2) 25%,var(--bd) 50%,var(--sf2) 75%);background-size:200% 100%;animation:shimmer 1.2s infinite;border-radius:8px;height:16px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:0;animation:fadeIn .2s}
+.sheet{background:var(--sf);border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:560px;max-height:88vh;overflow-y:auto;box-shadow:var(--sh-lg);animation:slideUp .25s}
+.sheet h3{font-family:'Fraunces',serif;font-size:18px;margin-bottom:14px}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+.an{animation:fadeIn .25s}
+
+.online-dot{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px}
+.online-dot::before{content:"";width:8px;height:8px;border-radius:50%}
+.online-dot.on::before{background:var(--ok);box-shadow:0 0 0 3px rgba(77,124,15,.25)}
+.online-dot.off::before{background:var(--er);box-shadow:0 0 0 3px rgba(185,28,28,.2)}
+
+.toast{position:fixed;left:16px;right:16px;bottom:80px;background:var(--sf);border:1px solid var(--bd);padding:12px 16px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:70;max-width:520px;margin:0 auto;border-radius:12px;box-shadow:var(--sh-lg);color:var(--tx);transform:translateY(8px)}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.err{border-color:var(--er);color:var(--er)}
+
+#nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:color-mix(in srgb,var(--sf) 94%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--bd);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+#nav .inner{display:flex;width:100%;max-width:560px;justify-content:space-around}
+#nav button{flex:1;border:0;background:transparent;color:var(--mu);padding:8px 4px;font-size:10.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-family:inherit;border-radius:10px}
+#nav button.on{color:var(--accent)}
+#nav button svg{width:20px;height:20px}
+
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em}
+.check-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.check-row input{width:18px;height:18px;accent-color:var(--accent)}
+.progress{height:4px;background:var(--sf2);border-radius:99px;overflow:hidden;margin-top:8px}
+.progress > i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+</style>
+</head>
+<body>
+<div id="splash"><div class="splash-logo">KK</div><div class="splash-title">KasKelas Control</div><div class="splash-sub">Konsol Super Admin · v1.0</div></div>
+<div id="app"><div style="padding:40px 20px;text-align:center;color:#78716c;font-family:sans-serif"><div style="font-size:22px;font-weight:700;color:#b45309;margin-bottom:8px">KK</div>Memuat Control…</div></div>
+<nav id="nav" style="display:none"><div class="inner">
+  <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1V9.5z"/></svg>Home</button>
+  <button data-tab="schools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-6h6v6"/></svg>Sekolah</button>
+  <button data-tab="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Data</button>
+  <button data-tab="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>Info</button>
+  <button data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profil</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+
+var SB_URL="https://aiihdvkkfzuplrigrbxb.supabase.co";
+var SB_KEY="sb_publishable_ImEnqWJS10kZ4iSDSNd5Cg_U_496Piz";
+;
+var SESS="kk:sa:sess", SCH="kk:sa:schools", OFFQ="kk:sa:offq", AUDIT="kk:sa:audit", THEME="kk:sa:theme";
+
+var tab="home", schools=[], stats={schools:0,active:0,trial:0,suspended:0,classes:0,students:0,money:0,tx:0,orphans:0};
+var extraStats={bendahara:0,walkes:0,orphans:0};
+var selectedId=null, selectedData=null, q="", filterStatus="all", syncing=false, online=navigator.onLine;
+var announcements=[], classList=[], activityLog=[], lastSnap="";
+var bulkMode=false, bulkIds={};
+var isLimitedProtocol = location.protocol === "content:" || location.protocol === "file:";
+
+function $(id){return document.getElementById(id)}
+function h(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function rp(n){return "Rp "+Number(n||0).toLocaleString("id-ID")}
+function toast(m, isErr){
+  var el=$("toast"); if(!el)return;
+  el.textContent=m; el.className="toast show"+(isErr?" err":"");
+  clearTimeout(toast.t); toast.t=setTimeout(function(){el.className="toast"}, 3400);
+}
+function copyText(text){
+  if(!text){toast("Kosong",true);return}
+  function fallback(){
+    try{
+      var ta=document.createElement("textarea"); ta.value=text; ta.style.cssText="position:fixed;left:-9999px";
+      document.body.appendChild(ta); ta.select();
+      var ok=document.execCommand("copy"); document.body.removeChild(ta);
+      if(ok){toast("Disalin: "+text);return true}
+    }catch(e){}
+    return false;
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast("Disalin: "+text)}).catch(function(){fallback()});
+  } else fallback();
+}
+function getSess(){try{return JSON.parse(localStorage.getItem(SESS)||"null")}catch(e){return null}}
+function setSess(s){if(s)localStorage.setItem(SESS,JSON.stringify(s));else localStorage.removeItem(SESS)}
+function getSchools(){try{return JSON.parse(localStorage.getItem(SCH)||"[]")}catch(e){return []}}
+function saveSchools(list){schools=list;localStorage.setItem(SCH,JSON.stringify(list))}
+function killSplash(){var sp=$("splash");if(!sp)return;sp.className="hide";setTimeout(function(){try{if(sp.parentNode)sp.parentNode.removeChild(sp)}catch(e){}},420)}
+function genCode(){return (Math.random().toString(36).slice(2,6)+"-"+Math.random().toString(36).slice(2,6)).toUpperCase()}
+
+function getOffQ(){try{return JSON.parse(localStorage.getItem(OFFQ)||"[]")}catch(e){return []}}
+function setOffQ(q){localStorage.setItem(OFFQ,JSON.stringify(q||[]))}
+function enqueueOp(op){
+  var q=getOffQ(); q.push(Object.assign({ts:Date.now(),id:Math.random().toString(36).slice(2)},op)); setOffQ(q);
+  toast("Disimpan offline — akan dikirim saat online");
+  logActivity("Antrian offline: "+(op.type||"aksi"));
+}
+function flushOffQ(){
+  var q=getOffQ(); if(!q.length) return Promise.resolve();
+  if(!online||isLimitedProtocol){ toast("Tidak bisa kirim antrian — butuh HTTPS + online", true); return Promise.resolve(); }
+  var sess=getSess(); if(!sess) return Promise.resolve();
+  toast("Mengirim "+q.length+" antrian...");
+  var left=[], chain=Promise.resolve();
+  q.forEach(function(op){
+    chain=chain.then(function(){
+      var p;
+      if(op.type==="save_school") p=rpc("kk_sa_save_school",op.args);
+      else if(op.type==="delete_school") p=rpc("kk_sa_delete_school",op.args);
+      else if(op.type==="delete_class") p=rpc("kk_sa_delete_class",op.args);
+      else if(op.type==="save_ann") p=rpc("kk_sa_save_announcement",op.args);
+      else if(op.type==="delete_ann") p=rpc("kk_sa_delete_announcement",op.args);
+      else p=Promise.resolve();
+      return p.catch(function(){ left.push(op); });
+    });
+  });
+  return chain.then(function(){
+    setOffQ(left);
+    if(left.length) toast(left.length+" antrian gagal, disimpan ulang", true);
+    else toast("Semua antrian terkirim");
+    logActivity("Flush offline queue");
+    return syncAll().then(render);
+  });
+}
+
+function getAudit(){try{return JSON.parse(localStorage.getItem(AUDIT)||"[]")}catch(e){return []}}
+function logActivity(msg){
+  var list=getAudit();
+  list.unshift({t:Date.now(), msg:String(msg||"")});
+  if(list.length>80) list=list.slice(0,80);
+  localStorage.setItem(AUDIT, JSON.stringify(list));
+  activityLog=list;
+}
+
+function rpc(fn, args){
+  return fetch(SB_URL+"/rest/v1/rpc/"+fn,{
+    method:"POST",
+    headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY},
+    body:JSON.stringify(args||{})
+  }).then(function(r){
+    return r.text().then(function(t){
+      var j=null; try{j=t?JSON.parse(t):null}catch(e){}
+      if(!r.ok){
+        var msg=(j&&(j.message||j.error||j.hint))||t||("HTTP "+r.status);
+        throw new Error(msg);
+      }
+      return j;
+    });
+  }).catch(function(e){
+    var msg=e&&e.message?e.message:String(e);
+    if(/Failed to fetch|NetworkError|Load failed|network/i.test(msg))
+      msg="Gagal terhubung ke server. Buka app lewat HTTPS (bukan content:// / file://) agar hapus & sinkron berhasil.";
+    throw new Error(msg);
+  });
+}
+
+function daysLeft(exp){
+  if(!exp) return null;
+  var d=new Date(exp).getTime();
+  if(isNaN(d)) return null;
+  return Math.ceil((d-Date.now())/86400000);
+}
+function statusOf(s){
+  var st=String(s.status||"trial").toLowerCase();
+  if(st==="suspended"||st==="inactive"||st==="off"||st==="suspended") return "suspended";
+  if(st==="active") return "active";
+  var left=daysLeft(s.expires);
+  if(st==="trial" && left!=null && left<0) return "suspended";
+  if(st==="trial") return "trial";
+  return "trial";
+}
+function badgeHtml(st){
+  if(st==="active") return '<span class="badge on">Aktif</span>';
+  if(st==="trial") return '<span class="badge trial">Trial</span>';
+  return '<span class="badge off">Ditangguhkan</span>';
+}
+
+function parseDataBlob(raw){
+  if(!raw) return null;
+  if(typeof raw==="object") return raw;
+  if(typeof raw==="string"){ try{return JSON.parse(raw)}catch(e){return null} }
+  return null;
+}
+function computeSaldo(d){
+  if(!d) return 0;
+  if(d.saldo!=null && !isNaN(+d.saldo)) return +d.saldo;
+  if(d.money!=null && !isNaN(+d.money)) return +d.money;
+  if(d.balance!=null && !isNaN(+d.balance)) return +d.balance;
+  var pays=d.pays||d.pay||{};
+  var inPay=0;
+  try{ Object.keys(pays).forEach(function(sid){ var m=pays[sid]||{}; Object.keys(m).forEach(function(mo){ inPay+=(+m[mo]||0); }); }); }catch(e){}
+  var txIn=0, txOut=0;
+  (d.tx||d.transactions||[]).forEach(function(t){ var a=+t.a||+t.amount||0; if(t.t==="in"||t.type==="in") txIn+=a; else txOut+=a; });
+  return inPay+txIn-txOut;
+}
+function normClass(c){
+  if(!c)return null;
+  var d=parseDataBlob(c.data!=null?c.data:(c.payload!=null?c.payload:(c.json!=null?c.json:null)));
+  var code=String(c.code||c.class_code||(d&&d.code)||"").trim();
+  if(!code)return null;
+  var school=String(c.school||(d&&d.school)||c.school_name||"").trim();
+  var name=c.name||(d&&d.name)||code||"Kelas";
+  var students=0;
+  if(c.students!=null && !isNaN(+c.students)) students=+c.students;
+  else if(c.student_count!=null) students=+c.student_count||0;
+  else if(d && Array.isArray(d.students)) students=d.students.length;
+  else if(d && d.student_count!=null) students=+d.student_count||0;
+  var money=0;
+  if(c.saldo!=null && !isNaN(+c.saldo)) money=+c.saldo;
+  else if(c.money!=null && !isNaN(+c.money)) money=+c.money;
+  else money=computeSaldo(d);
+  var tx=Number(c.tx||0)||0;
+  if(!tx && d && Array.isArray(d.tx)) tx=d.tx.length;
+  var walkes=!!(c.walkes||c.pin_w||(d&&(d.pin_w||d.walkes)));
+  var school_id=c.school_id||c.schoolId||(d&&(d.school_id||d.schoolId))||null;
+  return{code:code,name:name,school:school,school_id:school_id,students:students,money:money,tx:tx,walkes:walkes};
+}
+function classesForSchool(name, schoolId){
+  var s=String(name||"").trim().toLowerCase();
+  var sid=schoolId!=null?String(schoolId):"";
+  var src=(window.__norms||[]).length?window.__norms:(classList||[]).map(normClass).filter(Boolean);
+  return src.filter(function(c){
+    if(sid && c.school_id && String(c.school_id)===sid) return true;
+    var cs=String(c.school||"").trim().toLowerCase();
+    if(!s) return false;
+    return cs===s || (cs && s && (cs.indexOf(s)>=0 || s.indexOf(cs)>=0));
+  });
+}
+
+function recomputeStats(){
+  var schoolNames={}, schoolIds={};
+  schools.forEach(function(s){
+    var n=String(s.name||"").trim().toLowerCase(); if(n) schoolNames[n]=true;
+    if(s.id) schoolIds[String(s.id)]=true;
+  });
+  var valid=[], orphans=[];
+  (classList||[]).map(normClass).filter(Boolean).forEach(function(c){
+    var sn=String(c.school||"").trim().toLowerCase();
+    var sid=c.school_id?String(c.school_id):"";
+    var ok = (sid && schoolIds[sid]) || (sn && schoolNames[sn]);
+    if(!ok && sn){
+      // fuzzy: sebagian nama
+      Object.keys(schoolNames).forEach(function(n){
+        if(n.indexOf(sn)>=0 || sn.indexOf(n)>=0) ok=true;
+      });
+    }
+    if(ok) valid.push(c); else orphans.push(c);
+  });
+  window.__norms=valid;
+  window.__orphans=orphans;
+  var students=0,money=0,tx=0,walk=0;
+  valid.forEach(function(c){students+=c.students||0;money+=c.money||0;tx+=c.tx||0; if(c.walkes) walk++;});
+  var active=0,trial=0,suspended=0;
+  schools.forEach(function(s){
+    var st=statusOf(s);
+    if(st==="active") active++;
+    else if(st==="trial") trial++;
+    else suspended++;
+  });
+  stats={
+    schools:schools.length, active:active, trial:trial, suspended:suspended,
+    classes:valid.length, students:students, money:money, tx:tx, orphans:orphans.length
+  };
+  extraStats={bendahara:valid.length, walkes:walk, orphans:orphans.length};
+}
+
+function syncAll(){
+  if(syncing) return Promise.resolve();
+  syncing=true;
+  var sess=getSess();
+  if(!sess){ syncing=false; return Promise.resolve(); }
+  return rpc("kk_sa_list_schools",{p_email:sess.email,p_pin:sess.pin}).then(function(res){
+    if(res&&res.ok&&res.schools){
+      schools=res.schools.map(function(s){
+        return{
+          id:s.id, name:s.name||"", contact:s.contact||"", status:s.status||"trial", plan:s.plan||"dasar",
+          expires:s.expires_at||s.expires||null, notes:s.notes||"",
+          activationCode:s.activation_code||s.activationCode||"", logo:s.logo_url||s.logo||""
+        };
+      });
+      saveSchools(schools);
+    }
+  }).catch(function(){ schools=getSchools(); }).then(function(){
+    return Promise.all([
+      rpc("kk_global_stats",{}).catch(function(){return null}),
+      rpc("kk_list_classes",{}).catch(function(){return null}),
+      rpc("kk_sa_list_announcements",{}).catch(function(){return null})
+    ]);
+  }).then(function(arr){
+    var g=arr[0], cls=arr[1], ann=arr[2];
+    if(ann){
+      if(ann.items) announcements=ann.items;
+      else if(ann.announcements) announcements=ann.announcements;
+      else if(Array.isArray(ann)) announcements=ann;
+    }
+    if(cls&&cls.classes) cls=cls.classes;
+    if(cls&&cls.data) cls=cls.data;
+    if(Array.isArray(cls)) classList=cls;
+    recomputeStats();
+    if(g && !(window.__orphans||[]).length){
+      if(+g.students) stats.students=+g.students;
+      if(+g.money) stats.money=+g.money;
+      if(+g.tx) stats.tx=+g.tx;
+    }
+  }).catch(function(e){ console.warn(e); }).then(function(){ syncing=false; });
+}
+
+function purgeOrphans(){
+  var sess=getSess();
+  if(!sess) return Promise.resolve();
+  var list=window.__orphans||[];
+  if(!list.length){ toast("Tidak ada kelas tanpa sekolah"); return Promise.resolve(); }
+  toast("Membersihkan "+list.length+" kelas tanpa sekolah...");
+  var chain=Promise.resolve(), failed=0;
+  list.forEach(function(c){
+    chain=chain.then(function(){
+      return rpc("kk_sa_delete_class",{p_email:sess.email,p_pin:sess.pin,p_code:c.code})
+        .catch(function(){ failed++; if(!online||isLimitedProtocol) enqueueOp({type:"delete_class",args:{p_email:sess.email,p_pin:sess.pin,p_code:c.code}}); });
+    });
+  });
+  return chain.then(function(){
+    logActivity("Bersihkan "+list.length+" kelas tanpa sekolah");
+    toast(failed?"Sebagian gagal — cek antrian offline":"Kelas tanpa sekolah dibersihkan");
+    return syncAll().then(render);
+  });
+}
+
+
+function animateCount(el, to, opts){
+  if(!el) return;
+  opts=opts||{};
+  var prefix=opts.prefix||el.getAttribute("data-prefix")||"";
+  var duration=opts.duration||900;
+  var from=opts.from;
+  if(from==null){ var raw=(el.textContent||"").replace(/[^\d-]/g,""); from=raw?parseInt(raw,10):0; if(isNaN(from)) from=0; }
+  to=+to||0;
+  if(from===to){ el.textContent=prefix+Math.round(to).toLocaleString("id-ID"); el.setAttribute("data-count",String(to)); return; }
+  el._animToken=(el._animToken||0)+1;
+  var token=el._animToken, t0=performance.now();
+  function step(t){
+    if(el._animToken!==token) return;
+    var p=Math.min(1,(t-t0)/duration);
+    var eased=1-Math.pow(1-p,3);
+    el.textContent=prefix+Math.round(from+(to-from)*eased).toLocaleString("id-ID");
+    if(p<1) requestAnimationFrame(step);
+    else el.setAttribute("data-count",String(to));
+  }
+  requestAnimationFrame(step);
+}
+function runCountAnimations(){
+  document.querySelectorAll("[data-count]").forEach(function(el,i){
+    var to=+el.getAttribute("data-count")||0;
+    var prefix=el.getAttribute("data-prefix")||"";
+    el.textContent=prefix+"0";
+    if(to===0) return;
+    setTimeout(function(){ animateCount(el,to,{prefix:prefix,duration:1100,from:0}); }, 100+i*90);
+  });
+}
+
+function icon(name){
+  var paths={
+    home:'<path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1V9.5z"/>',
+    schools:'<path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-6h6v6"/>',
+    data:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+    info:'<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',
+    profile:'<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>',
+    sync:'<path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 3v6h-6"/>',
+    back:'<path d="M15 18l-6-6 6-6"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',
+    copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/>',
+    edit:'<path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+    trash:'<path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/>',
+    search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/>',
+    download:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+    alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>',
+    check:'<path d="M5 13l4 4L19 7"/>',
+    queue:'<path d="M4 6h16M4 12h16M4 18h10"/>'
+  };
+  return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0">'+(paths[name]||'')+'</svg>';
+}
+
+function connBanner(){
+  var q=getOffQ();
+  var html="";
+  if(isLimitedProtocol){
+    html+='<div class="banner warn"><span>'+icon("alert")+'</span><div><b>Mode terbatas</b> — Anda membuka via '+h(location.protocol)+'. Hapus & sinkron ke server butuh HTTPS (Netlify / GitHub Pages / hosting).</div></div>';
+  } else if(!online){
+    html+='<div class="banner err"><span>'+icon("alert")+'</span><div><b>Offline</b> — perubahan disimpan ke antrian lokal dan dikirim saat online.</div></div>';
+  }
+  if(q.length){
+    html+='<div class="banner info"><span>'+icon("queue")+'</span><div style="flex:1"><b>'+q.length+' antrian pending</b> — aksi belum sampai ke server.<div style="margin-top:8px"><button class="btn pri" id="btn-flush" style="padding:8px 12px;font-size:12px"></button></div></div></div>';
+  }
+  return html;
+}
+
+function renderLogin(){
+  $("nav").style.display="none";
+  return '<div class="an" style="min-height:calc(100vh - 48px);display:flex;flex-direction:column;justify-content:center;padding:20px 0">'+
+    '<div style="width:64px;height:64px;border-radius:18px;background:linear-gradient(145deg,#78350f,#b45309);display:grid;place-items:center;color:#fff;font-family:Fraunces,serif;font-size:24px;font-weight:700;margin:0 auto 16px;box-shadow:var(--sh)">KK</div>'+
+    '<div style="text-align:center;font-family:Fraunces,serif;font-size:24px;font-weight:600;margin-bottom:4px">KasKelas Control</div>'+
+    '<div style="text-align:center;color:var(--mu);font-size:13.5px;margin-bottom:24px">Masuk sebagai Super Admin</div>'+
+    connBanner()+
+    '<div class="card" style="border-radius:var(--r-xl);padding:22px 18px">'+
+    '<form id="f-login">'+
+    '<div class="f"><label>Email</label><input name="email" type="email" required autocomplete="username" placeholder="admin@email.com"/></div>'+
+    '<div class="f"><label>PIN</label><input name="pin" type="password" inputmode="numeric" required autocomplete="current-password" placeholder="••••••"/></div>'+
+    '<button class="btn pri full" type="submit">Masuk</button></form></div></div>';
+}
+
+function renderHome(){
+  var s=stats;
+  var trialsoon=schools.filter(function(x){ var d=daysLeft(x.expires); return statusOf(x)==="trial" && d!=null && d<=7; }).length;
+  var maintsoon=schools.filter(function(x){ var d=daysLeft(x.expires); return statusOf(x)==="active" && d!=null && d<=14 && d>=0; }).length;
+  var maintlate=schools.filter(function(x){ var d=daysLeft(x.expires); return statusOf(x)==="active" && d!=null && d<0; }).length;
+  var log=activityLog.slice(0,6);
+  return '<div class="an">'+
+    '<div class="top"><div class="brand"><div class="brand-ico">KK</div><div><b>KasKelas Control</b><small>Konsol Super Admin · v1.0</small></div></div>'+
+    '<div class="rt"><button class="ib" id="btn-sync" title="Sync">'+icon("sync")+'</button></div></div>'+
+    connBanner()+
+    '<div class="hero"><div style="display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1"><small>Total uang terkelola</small><span class="sa-online '+(online?"on":"")+'">'+(online?"Online":"Offline")+'</span></div><div class="big" data-count="'+s.money+'" data-prefix="Rp ">Rp 0</div><div class="meta"><span data-count="'+s.tx+'">0</span> transaksi · <span data-count="'+s.students+'">0</span> siswa</div></div>'+
+    '<div class="grid4">'+
+    '<div class="statbox"><div class="n" data-count="'+s.schools+'">0</div><div class="l">Sekolah</div></div>'+
+    '<div class="statbox ok"><div class="n" data-count="'+s.active+'">0</div><div class="l">Aktif</div></div>'+
+    '<div class="statbox warn"><div class="n" data-count="'+s.trial+'">0</div><div class="l">Trial</div></div>'+
+    '<div class="statbox'+((s.suspended||0)?' err':'')+'"><div class="n" data-count="'+s.suspended+'">0</div><div class="l">Ditangguhkan</div></div>'+
+    '</div>'+
+    '<div class="grid3">'+
+    '<div class="statbox"><div class="n">'+s.classes+'</div><div class="l">Kelas</div></div>'+
+    '<div class="statbox"><div class="n">'+(extraStats.bendahara||0)+'</div><div class="l">Bendahara</div></div>'+
+    '<div class="statbox"><div class="n">'+(extraStats.walkes||0)+'</div><div class="l">Wali Kelas</div></div>'+
+    '</div>'+
+    '<div class="sep">Aksi cepat</div>'+
+    '<div class="quick">'+
+    '<button class="btn" id="qa-add">'+icon("plus")+'Sekolah Baru</button>'+
+    '<button class="btn" id="qa-info">'+icon("info")+'Posting Info</button>'+
+    '<button class="btn" id="qa-sync">'+icon("sync")+'Sinkron Semua</button>'+
+    '<button class="btn" id="qa-export">'+icon("download")+'Export PDF</button>'+
+    '</div>'+
+    ((s.orphans||0)>0
+      ? '<div class="card" style="border-color:var(--er-bd)"><h3><span class="left" style="color:var(--er)">Kelas tanpa sekolah · '+s.orphans+'</span></h3>'+
+        '<p style="font-size:13px;color:var(--tx2);margin-bottom:10px">Kelas tanpa sekolah terdaftar. Bersihkan agar app KK tidak menampilkan data sisa.</p>'+
+        '<button class="btn red full" id="btn-purge">Bersihkan kelas tanpa sekolah</button></div>'
+      : '')+
+    (trialsoon? '<div class="banner warn"><span>'+icon("alert")+'</span><div><b>'+trialsoon+' trial</b> akan habis ≤ 7 hari. Ubah ke Aktif setelah bayar aktivasi.</div></div>':'')+
+    (maintsoon? '<div class="banner warn"><span>'+icon("alert")+'</span><div><b>'+maintsoon+' sekolah</b> maintenance ≤ 14 hari.</div></div>':'')+
+    (maintlate? '<div class="banner warn"><span>'+icon("alert")+'</span><div><b>'+maintlate+' sekolah</b> maintenance sudah lewat — perpanjang atau set Ditangguhkan.</div></div>':'')+
+    ''+
+    '<div class="card"><h3>Aktivitas selama ini</h3>'+
+    (log.length
+      ? '<div class="timeline">'+log.map(function(a){
+          var d=new Date(a.t);
+          var ds=d.toLocaleString("id-ID",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+          return '<div class="tl-item"><div class="t">'+h(a.msg)+'</div><div class="d">'+ds+'</div></div>';
+        }).join("")+'</div>'
+      : '<div class="empty" style="padding:16px"><p>Belum ada aktivitas. Aksi Anda akan tercatat di sini.</p></div>')+
+    '</div></div>';
+}
+
+function filteredSchools(){
+  var list=schools.slice();
+  var qq=String(q||"").trim().toLowerCase();
+  if(qq) list=list.filter(function(s){
+    return String(s.name||"").toLowerCase().indexOf(qq)>=0 ||
+      String(s.contact||"").toLowerCase().indexOf(qq)>=0 ||
+      String(s.activationCode||"").toLowerCase().indexOf(qq)>=0;
+  });
+  if(filterStatus!=="all"){
+    list=list.filter(function(s){ return statusOf(s)===filterStatus; });
+  }
+  list.sort(function(a,b){ return String(a.name||"").localeCompare(String(b.name||""),"id"); });
+  return list;
+}
+
+function renderSchools(){
+  if(selectedId){
+    var s=null; for(var i=0;i<schools.length;i++) if(schools[i].id===selectedId) s=schools[i];
+    if(!s){ selectedId=null; return renderSchools(); }
+    var cls=classesForSchool(s.name, s.id);
+    var st=statusOf(s);
+    var left=daysLeft(s.expires);
+    var sumM=0, sumS=0; cls.forEach(function(c){ sumM+=c.money||0; sumS+=c.students||0; });
+    var html='<div class="an"><div class="top"><button class="ib" id="back-sch">'+icon("back")+'</button><div class="brand"><div><b>'+h(s.name)+'</b><small>Detail Sekolah</small></div></div>'+
+      '<div class="rt"><button class="ib" id="edit-sch" title="Edit">'+icon("edit")+'</button></div></div>'+
+      connBanner()+
+      '<div class="card"><h3><span class="left">Status sekolah</span>'+badgeHtml(st)+'</h3>'+
+      
+      '<div class="row"><span class="dim">Kelas</span><span class="val" data-count="'+cls.length+'">0</span></div>'+
+      '<div class="row"><span class="dim">Siswa</span><span class="val" data-count="'+sumS+'">0</span></div>'+
+      '<div class="row"><span class="dim">Saldo kelas</span><span class="val" data-count="'+sumM+'" data-prefix="Rp ">Rp 0</span></div>'+
+      (s.contact?'<div class="row"><span class="dim">Kontak</span><span class="val">'+h(s.contact)+'</span></div>':'')+
+      (s.expires?'<div class="row"><span class="dim">'+(st==="trial"?"Trial sampai":"Maintenance sampai")+'</span><span class="val">'+h(String(s.expires).slice(0,10))+(left!=null?(' · '+(left>=0?left+' hari':'lewat '+Math.abs(left)+' hari')):'')+'</span></div>':'')+
+      (s.notes?'<div class="row"><span class="dim">Catatan</span><span class="val">'+h(s.notes)+'</span></div>':'')+
+      '</div>'+
+      '<div class="card"><h3>Kode Aktivasi</h3>'+
+      '<input id="code-field" readonly value="'+h(s.activationCode)+'" class="mono" style="width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;font-weight:600;color:var(--accent);margin-bottom:10px;background:var(--sf2)" onclick="this.select()"/>'+
+      '<div style="display:flex;gap:8px">'+
+      '<button class="btn full" id="copy-code">'+icon("copy")+' Salin</button>'+
+      '<button class="btn full" id="qr-code">QR</button>'+
+      '</div></div>'+
+      '<div class="sep">Kelas di sekolah ini</div>';
+    if(!cls.length){
+      html+='<div class="empty"><div class="eico">'+icon("schools")+'</div><b>Belum ada kelas</b><p>Kelas dibuat dari app KasKelas saat bendahara mendaftar dengan kode aktivasi.</p></div>';
+    } else {
+      cls.forEach(function(c){
+        html+='<div class="list-item" data-open-cls="'+h(c.code)+'">'+
+          '<div class="ico">'+(h(c.name||c.code).slice(0,2).toUpperCase())+'</div>'+
+          '<div class="meta"><b>'+h(c.name||c.code)+'</b><span class="mono">'+h(c.code)+' · <span data-count="'+c.students+'">0</span> siswa</span></div>'+
+          '<div class="right"><div style="font-weight:600;font-size:13px" data-count="'+c.money+'" data-prefix="Rp ">Rp 0</div>'+
+          '<button class="btn red" data-del-cls="'+h(c.code)+'" style="padding:6px 10px;margin-top:6px;font-size:11px">Hapus</button></div></div>';
+      });
+    }
+    html+='<button class="btn red full" data-del-s="'+h(s.id)+'" style="margin-top:16px">'+icon("trash")+' Hapus Sekolah</button></div>';
+    return html;
+  }
+
+  var list=filteredSchools();
+  var html='<div class="an"><div class="top"><div class="brand"><div class="brand-ico">KK</div><div><b>Sekolah</b><small>Daftar sekolah</small></div></div>'+
+    '<div class="rt"><button class="ib" id="btn-sync" title="Sync">'+icon("sync")+'</button></div></div>'+
+    connBanner()+
+    '<button class="btn pri full" id="add-sch" style="margin-bottom:12px">'+icon("plus")+' Sekolah Baru</button>'+
+    '<div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg><input id="sch-q" placeholder="Cari nama, kontak, kode..." value="'+h(q)+'"/></div>'+
+    '<div class="chips">'+
+    '<button class="chip'+(filterStatus==="all"?" on":"")+'" data-fs="all">Semua ('+schools.length+')</button>'+
+    '<button class="chip'+(filterStatus==="active"?" on":"")+'" data-fs="active">Aktif ('+stats.active+')</button>'+
+    '<button class="chip'+(filterStatus==="trial"?" on":"")+'" data-fs="trial">Trial ('+stats.trial+')</button>'+
+    '<button class="chip'+(filterStatus==="suspended"?" on":"")+'" data-fs="suspended">Ditangguhkan ('+stats.suspended+')</button>'+
+    '</div>';
+  if(!list.length){
+    html+='<div class="empty"><div class="eico">'+icon("schools")+'</div><b>Tidak ada sekolah</b><p>'+(q||filterStatus!=="all"?"Coba ubah filter / pencarian.":"Buat sekolah pertama untuk mulai.")+'</p></div>';
+  } else {
+    list.forEach(function(s){
+      var st=statusOf(s);
+      var cls=classesForSchool(s.name, s.id);
+      var left=daysLeft(s.expires);
+      html+='<div class="list-item" data-open-s="'+h(s.id)+'">'+
+        '<div class="ico">'+(h(s.name).slice(0,2).toUpperCase()||"SK")+'</div>'+
+        '<div class="meta"><b>'+h(s.name)+'</b><span>'+cls.length+' kelas'+(st==="trial"&&left!=null?" · trial "+left+"h":(st==="active"&&left!=null?" · maint "+left+"h":""))+'</span></div>'+
+        '<div class="right">'+badgeHtml(st)+'</div></div>';
+    });
+  }
+  return html+'</div>';
+}
+
+function renderData(){
+  if(selectedData){
+    var cls=classesForSchool(selectedData);
+    var sumS=0,sumM=0; cls.forEach(function(c){sumS+=c.students||0;sumM+=c.money||0;});
+    var html='<div class="an"><div class="top"><button class="ib" id="back-data">'+icon("back")+'</button><div class="brand"><div><b>'+h(selectedData)+'</b><small>Data kelas</small></div></div></div>'+
+      '<div class="grid3">'+
+      '<div class="statbox"><div class="n">'+cls.length+'</div><div class="l">Kelas</div></div>'+
+      '<div class="statbox"><div class="n">'+sumS+'</div><div class="l">Siswa</div></div>'+
+      '<div class="statbox"><div class="n" style="font-size:16px">'+rp(sumM)+'</div><div class="l">Saldo</div></div>'+
+      '</div>';
+    if(!cls.length){
+      html+='<div class="empty"><b>Kosong</b><p>Tidak ada kelas valid untuk sekolah ini.</p></div>';
+    } else {
+      cls.forEach(function(c){
+        html+='<div class="card" style="padding:12px 14px">'+
+          '<div style="display:flex;justify-content:space-between;align-items:center">'+
+          '<div><b style="font-size:14px">'+h(c.name||c.code)+'</b><div class="mono" style="font-size:12px;color:var(--mu);margin-top:2px">'+h(c.code)+'</div></div>'+
+          '<div style="text-align:right"><div style="font-weight:700" data-count="'+c.money+'" data-prefix="Rp ">Rp 0</div><div style="font-size:12px;color:var(--mu)"><span data-count="'+c.students+'">0</span> siswa</div></div></div>'+
+          '<button class="btn red full" data-del-cls="'+h(c.code)+'" style="margin-top:10px;padding:8px">Hapus kelas</button></div>';
+      });
+    }
+    return html+'</div>';
+  }
+
+  var html='<div class="an"><div class="top"><div class="brand"><div class="brand-ico">KK</div><div><b>Data</b><small>Hierarki global</small></div></div>'+
+    '<div class="rt"><button class="ib" id="btn-sync" title="Refresh">'+icon("sync")+'</button></div></div>'+
+    connBanner()+
+    '<div class="grid3">'+
+    '<div class="statbox"><div class="n" data-count="'+stats.schools+'">0</div><div class="l">Sekolah</div></div>'+
+    '<div class="statbox"><div class="n" data-count="'+stats.classes+'">0</div><div class="l">Kelas</div></div>'+
+    '<div class="statbox"><div class="n" data-count="'+stats.students+'">0</div><div class="l">Siswa</div></div>'+
+    '</div>'+
+    '<div class="grid3">'+
+    '<div class="statbox"><div class="n">'+(extraStats.bendahara||0)+'</div><div class="l">Bendahara</div></div>'+
+    '<div class="statbox"><div class="n">'+(extraStats.walkes||0)+'</div><div class="l">Wali Kelas</div></div>'+
+    '<div class="statbox"><div class="n">'+stats.tx+'</div><div class="l">Transaksi</div></div>'+
+    '</div>'+
+    '<div class="card"><div class="row"><span class="dim">Total Uang</span><span class="val" style="color:var(--accent);font-size:16px">'+rp(stats.money)+'</span></div></div>'+
+    ((stats.orphans||0)>0
+      ? '<div class="card" style="border-color:var(--er-bd)"><h3 style="color:var(--er)">Kelas tanpa sekolah · '+stats.orphans+'</h3>'+
+        '<p style="font-size:13px;color:var(--tx2);margin-bottom:10px">Tidak terhubung ke sekolah mana pun.</p>'+
+        '<button class="btn red full" id="btn-purge">Bersihkan semua</button></div>'
+      : '')+
+    '<div class="sep">Per Sekolah</div>';
+  if(!schools.length){
+    html+='<div class="empty"><b>Belum ada sekolah</b><p>Data hierarki akan muncul setelah ada sekolah terdaftar.</p></div>';
+  } else {
+    schools.forEach(function(s){
+      var cls=classesForSchool(s.name, s.id);
+      var sum=0; cls.forEach(function(c){sum+=c.money||0;});
+      html+='<div class="list-item" data-open-data="'+h(s.name)+'">'+
+        '<div class="ico">'+(h(s.name).slice(0,2).toUpperCase())+'</div>'+
+        '<div class="meta"><b>'+h(s.name)+'</b><span>'+cls.length+' kelas · '+badgeHtml(statusOf(s)).replace(/class="/,'style="display:inline;padding:0;border:0;background:none;font-size:12px" class="')+'</span></div>'+
+        '<div class="right" style="font-weight:600;font-size:13px">'+rp(sum)+'</div></div>';
+    });
+  }
+  return html+'</div>';
+}
+
+function renderInfo(){
+  var html='<div class="an"><div class="top"><div class="brand"><div class="brand-ico">KK</div><div><b>Info</b><small>Broadcast ke app KasKelas</small></div></div>'+
+    '<div class="rt"><button class="ib" id="btn-sync">'+icon("sync")+'</button></div></div>'+
+    connBanner()+
+    '<button class="btn pri full" id="add-ann" style="margin-bottom:14px">'+icon("plus")+' Posting Pengumuman</button>';
+  if(!announcements.length){
+    html+='<div class="empty"><div class="eico">'+icon("info")+'</div><b>Belum ada pesan</b><p>Pengumuman yang diposting muncul di beranda app KasKelas semua sekolah.</p></div>';
+  } else {
+    announcements.forEach(function(a){
+      var kind=String(a.kind||a.type||"info").toLowerCase();
+      var badge=kind==="warning"||kind==="warn"?'<span class="badge trial">Peringatan</span>':(kind==="update"?'<span class="badge info">Update</span>':'<span class="badge muted">Info</span>');
+      html+='<div class="card">'+
+        '<h3><span class="left">'+h(a.title||"Tanpa judul")+'</span>'+badge+'</h3>'+
+        '<p style="font-size:13.5px;color:var(--tx2);white-space:pre-wrap;margin-bottom:12px">'+h(a.body||a.content||"")+'</p>'+
+        '<div style="display:flex;gap:8px">'+
+        '<button class="btn" data-edit-ann="'+(a.id||"")+'" style="flex:1">Edit</button>'+
+        '<button class="btn red" data-dann="'+(a.id||"")+'" style="flex:1">Hapus</button>'+
+        '</div></div>';
+    });
+  }
+  return html+'</div>';
+}
+
+function renderProfile(){
+  var sess=getSess()||{};
+  var audit=getAudit().slice(0,12);
+  return '<div class="an"><div class="top"><div class="brand"><div class="brand-ico">KK</div><div><b>Profil</b><small></small></div></div></div>'+
+    connBanner()+
+    '<div class="card"><h3>Profil</h3>'+
+    '<div class="row"><span class="dim">Email</span><span class="val">'+h(sess.email||"—")+'</span></div>'+
+    '<div class="row"><span class="dim">Nama</span><span class="val">'+(sess.name&&String(sess.name).trim()?h(sess.name):"—")+'</span></div>'+
+    '<div class="row"><span class="dim">WA</span><span class="val">'+h(sess.wa||"—")+'</span></div>'+
+    '<div class="row"><span class="dim">Versi</span><span class="val">v1.0</span></div>'+
+    '</div>'+
+    '<button class="btn full" id="btn-edit-prof" style="margin-bottom:10px">'+icon("edit")+' Edit profil / PIN</button>'+
+    '<button class="btn full" id="btn-sync" style="margin-bottom:10px">'+icon("sync")+' Sinkronkan</button>'+
+    '<button class="btn full" id="btn-export" style="margin-bottom:10px">'+icon("download")+' Export data CSV</button>'+
+    '<button class="btn full" id="btn-flush" style="margin-bottom:10px"> ('+getOffQ().length+')</button>'+
+    '<div class="card"><h3>Aktivitas selama ini</h3>'+
+    (audit.length
+      ? '<div class="timeline">'+audit.map(function(a){
+          var d=new Date(a.t);
+          return '<div class="tl-item"><div class="t">'+h(a.msg)+'</div><div class="d">'+d.toLocaleString("id-ID")+'</div></div>';
+        }).join("")+'</div>'
+      : '<p style="font-size:13px;color:var(--mu)">Belum ada log.</p>')+
+    '</div>'+
+    '<button class="btn red full" id="btn-out">Keluar</button></div>';
+}
+
+function render(){
+  var sess=getSess();
+  var app=$("app");
+  if(!sess){ app.innerHTML=renderLogin(); bind(); return; }
+  $("nav").style.display="flex";
+  document.querySelectorAll("#nav button").forEach(function(b){
+    b.className=b.getAttribute("data-tab")===tab?"on":"";
+  });
+  if(tab==="home") app.innerHTML=renderHome();
+  else if(tab==="schools") app.innerHTML=renderSchools();
+  else if(tab==="data") app.innerHTML=renderData();
+  else if(tab==="info") app.innerHTML=renderInfo();
+  else if(tab==="profile") app.innerHTML=renderProfile();
+  bind();
+  try{ requestAnimationFrame(function(){ runCountAnimations(); }); }catch(e){}
+}
+
+function softRender(){
+  try{
+    var snap=JSON.stringify({tab:tab,selectedId:selectedId,selectedData:selectedData,stats:stats,extra:extraStats,schools:schools.map(function(s){return s.id+s.status+s.name;}),ann:announcements.length,q:q,fs:filterStatus,off:getOffQ().length,on:online});
+    if(snap===lastSnap) return;
+    lastSnap=snap;
+    render();
+  }catch(e){ console.warn("softRender",e); try{ render(); }catch(e2){} }
+}
+
+function askPin(title){
+  return new Promise(function(resolve){
+    var bg=document.createElement("div"); bg.className="sheet-bg";
+    bg.innerHTML='<div class="sheet"><h3>'+h(title||"Konfirmasi PIN")+'</h3><div class="f"><label>PIN Super Admin</label><input id="pin-i" type="password" inputmode="numeric" maxlength="8" placeholder="Masukkan PIN"/></div>'+
+      '<div style="display:flex;gap:8px"><button class="btn full" id="pin-c">Batal</button><button class="btn pri full" id="pin-o">Konfirmasi</button></div></div>';
+    document.body.appendChild(bg);
+    var inp=bg.querySelector("#pin-i"); setTimeout(function(){try{inp.focus()}catch(e){}},80);
+    function done(v){try{bg.parentNode.removeChild(bg)}catch(e){}resolve(v)}
+    bg.querySelector("#pin-c").onclick=function(){done(null)};
+    bg.querySelector("#pin-o").onclick=function(){done(inp.value||"")};
+    bg.addEventListener("click",function(e){if(e.target===bg)done(null)});
+    inp.addEventListener("keydown",function(e){if(e.key==="Enter")done(inp.value||"")});
+  });
+}
+
+function askConfirmDelete(schoolName){
+  return new Promise(function(resolve){
+    var bg=document.createElement("div"); bg.className="sheet-bg";
+    bg.innerHTML='<div class="sheet"><h3>Hapus sekolah?</h3>'+
+      '<p style="font-size:13.5px;color:var(--tx2);margin-bottom:12px">Tindakan ini menghapus lisensi <b>'+h(schoolName)+'</b> dari server. Ketik nama sekolah untuk konfirmasi.</p>'+
+      '<div class="f"><label>Ketik: '+h(schoolName)+'</label><input id="conf-i" autocomplete="off" placeholder="'+h(schoolName)+'"/></div>'+
+      '<div class="f"><label>PIN Super Admin</label><input id="pin-i" type="password" inputmode="numeric" maxlength="8"/></div>'+
+      '<div style="display:flex;gap:8px"><button class="btn full" id="pin-c">Batal</button><button class="btn red full" id="pin-o">Hapus permanen</button></div></div>';
+    document.body.appendChild(bg);
+    function done(v){try{bg.parentNode.removeChild(bg)}catch(e){}resolve(v)}
+    bg.querySelector("#pin-c").onclick=function(){done(null)};
+    bg.querySelector("#pin-o").onclick=function(){
+      var typed=bg.querySelector("#conf-i").value.trim();
+      var pin=bg.querySelector("#pin-i").value;
+      if(typed!==schoolName){ toast("Nama sekolah tidak cocok",true); return; }
+      done(pin);
+    };
+    bg.addEventListener("click",function(e){if(e.target===bg)done(null)});
+  });
+}
+
+function openSchoolModal(s){
+  s=s||{};
+  var isEdit=!!s.id;
+  var bg=document.createElement("div"); bg.className="sheet-bg";
+  bg.innerHTML='<div class="sheet"><h3>'+(isEdit?"Edit Sekolah":"Sekolah Baru")+'</h3>'+
+    '<form id="f-sch">'+
+    '<input type="hidden" name="id" value="'+h(s.id||"")+'"/>'+
+    '<div class="f"><label>Nama Sekolah</label><input name="name" required value="'+h(s.name||"")+'" placeholder="SMK Negeri 1"/></div>'+
+    '<div class="f"><label>Kontak (WA/Email)</label><input name="contact" value="'+h(s.contact||"")+'" placeholder="08xx / email"/></div>'+
+    '<div class="f"><label>Status</label><select name="status" id="sch-status">'+
+      '<option value="trial"'+(statusOf(s)==="trial"||!s.id?" selected":"")+'>Trial (coba terbatas)</option>'+
+      '<option value="active"'+(statusOf(s)==="active"?" selected":"")+'>Aktif (hak pakai permanen)</option>'+
+      '<option value="suspended"'+(statusOf(s)==="suspended"?" selected":"")+'>Ditangguhkan (cloud pause)</option>'+
+    '</select></div>'+
+    '<p style="font-size:12px;color:var(--mu);margin:-4px 0 12px">Aktif = sekolah sudah beli, pakai selamanya. Maintenance = biaya server (tanggal di bawah). Ditangguhkan = cloud pause, data tidak dihapus.</p>'+
+    '<div class="f"><label id="exp-label">'+(statusOf(s)==="active"||statusOf(s)==="suspended"?"Maintenance lunas sampai":"Trial sampai")+'</label><input name="expires" type="date" value="'+(s.expires?String(s.expires).slice(0,10):(function(){var d=new Date();d.setDate(d.getDate()+14);return d.toISOString().slice(0,10)})())+'"/></div>'+
+    '<div class="f"><label>Kode Aktivasi</label><input name="activationCode" class="mono" value="'+h(s.activationCode||genCode())+'"/></div>'+
+    '<div class="f"><label>Catatan internal</label><textarea name="notes" placeholder="Catatan SA...">'+h(s.notes||"")+'</textarea></div>'+
+    '<div style="display:flex;gap:8px"><button type="button" class="btn full" id="sch-c">Batal</button><button class="btn pri full" type="submit">Simpan</button></div>'+
+    '</form></div>';
+  document.body.appendChild(bg);
+  var stSel=bg.querySelector("#sch-status"); var expLab=bg.querySelector("#exp-label");
+  if(stSel&&expLab){ stSel.onchange=function(){ expLab.textContent=stSel.value==="trial"?"Trial sampai":"Maintenance lunas sampai"; }; }
+  bg.querySelector("#sch-c").onclick=function(){try{bg.parentNode.removeChild(bg)}catch(e){}};
+  bg.addEventListener("click",function(e){if(e.target===bg) try{bg.parentNode.removeChild(bg)}catch(e){}});
+  bg.querySelector("#f-sch").onsubmit=function(ev){
+    ev.preventDefault();
+    var sess=getSess(); if(!sess) return;
+    var fd=new FormData(ev.target);
+    var args={
+      p_email:sess.email, p_pin:sess.pin,
+      p_id:fd.get("id")||null,
+      p_name:fd.get("name"),
+      p_contact:fd.get("contact")||null,
+      p_status:fd.get("status"),
+      p_plan:"standard",
+      p_expires:fd.get("expires")||null,
+      p_activation_code:fd.get("activationCode"),
+      p_notes:fd.get("notes")||null
+    };
+    function applyLocal(){
+      var obj={
+        id:args.p_id||("local-"+Date.now()),
+        name:args.p_name, contact:args.p_contact||"", status:args.p_status, plan:args.p_plan,
+        expires:args.p_expires, notes:args.p_notes||"", activationCode:args.p_activation_code, logo:""
+      };
+      var found=false;
+      schools=schools.map(function(x){ if(String(x.id)===String(obj.id)){ found=true; return obj; } return x; });
+      if(!found) schools.unshift(obj);
+      saveSchools(schools); recomputeStats();
+    }
+    var saveBtn=ev.target.querySelector('[type="submit"]');
+    if(saveBtn){ saveBtn.disabled=true; saveBtn.textContent="Menyimpan..."; }
+    rpc("kk_sa_save_school",args).then(function(res){
+      if(res&&res.ok===false) throw new Error(res.error||"Gagal simpan");
+      applyLocal();
+      logActivity((isEdit?"Update":"Buat")+" sekolah: "+args.p_name);
+      toast("Sekolah disimpan");
+      try{bg.parentNode.removeChild(bg)}catch(e){}
+      return syncAll().then(render);
+    }).catch(function(e){
+      enqueueOp({type:"save_school",args:args});
+      applyLocal();
+      logActivity((isEdit?"Update":"Buat")+" sekolah (offline): "+args.p_name);
+      toast(e.message||"Disimpan offline", true);
+      try{bg.parentNode.removeChild(bg)}catch(e2){}
+      render();
+    });
+  };
+}
+
+function openAnnModal(a){
+  a=a||{};
+  var bg=document.createElement("div"); bg.className="sheet-bg";
+  bg.innerHTML='<div class="sheet"><h3>'+(a.id?"Edit Pengumuman":"Posting Pengumuman")+'</h3>'+
+    '<form id="f-ann">'+
+    '<input type="hidden" name="id" value="'+h(a.id||"")+'"/>'+
+    '<div class="f"><label>Judul</label><input name="title" required value="'+h(a.title||"")+'" placeholder="Judul info"/></div>'+
+    '<div class="f"><label>Isi</label><textarea name="body" required placeholder="Pesan untuk semua pengguna KasKelas...">'+h(a.body||a.content||"")+'</textarea></div>'+
+    '<div class="f"><label>Tipe</label><select name="kind">'+
+      '<option value="info"'+(String(a.kind||"info")==="info"?" selected":"")+'>Info</option>'+
+      '<option value="warning"'+(String(a.kind)==="warning"||String(a.kind)==="warn"?" selected":"")+'>Peringatan</option>'+
+      '<option value="update"'+(String(a.kind)==="update"?" selected":"")+'>Update fitur</option>'+
+    '</select></div>'+
+    '<p style="font-size:12px;color:var(--mu);margin-bottom:12px">Broadcast langsung ke beranda app KasKelas. Hindari spam — pengguna melihat ini di Home.</p>'+
+    '<div style="display:flex;gap:8px"><button type="button" class="btn full" id="ann-c">Batal</button><button class="btn pri full" type="submit">Publish</button></div>'+
+    '</form></div>';
+  document.body.appendChild(bg);
+  bg.querySelector("#ann-c").onclick=function(){try{bg.parentNode.removeChild(bg)}catch(e){}};
+  bg.addEventListener("click",function(e){if(e.target===bg) try{bg.parentNode.removeChild(bg)}catch(e){}});
+  bg.querySelector("#f-ann").onsubmit=function(ev){
+    ev.preventDefault();
+    var sess=getSess(); if(!sess) return;
+    var fd=new FormData(ev.target);
+    var args={p_email:sess.email,p_pin:sess.pin,p_title:fd.get("title"),p_body:fd.get("body"),p_kind:fd.get("kind"),p_published:true,p_id:fd.get("id")||null};
+    var btn=ev.target.querySelector('[type="submit"]');
+    if(btn){btn.disabled=true;btn.textContent="Mengirim...";}
+    rpc("kk_sa_save_announcement",args).then(function(){
+      logActivity("Broadcast: "+args.p_title);
+      toast("Pengumuman dipublish");
+      try{bg.parentNode.removeChild(bg)}catch(e){}
+      return syncAll().then(render);
+    }).catch(function(e){
+      enqueueOp({type:"save_ann",args:args});
+      toast(e.message||"Disimpan offline", true);
+      try{bg.parentNode.removeChild(bg)}catch(e2){}
+      render();
+    });
+  };
+}
+
+function showQr(code){
+  var bg=document.createElement("div"); bg.className="sheet-bg";
+  var url="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(code);
+  bg.innerHTML='<div class="sheet" style="text-align:center"><h3>QR Kode Aktivasi</h3>'+
+    '<img src="'+url+'" alt="QR" width="220" height="220" style="border-radius:12px;border:1px solid var(--bd);margin:8px auto;display:block;background:#fff"/>'+
+    '<div class="mono" style="font-weight:700;color:var(--accent);margin:12px 0">'+h(code)+'</div>'+
+    '<button class="btn pri full" id="qr-close">Tutup</button></div>';
+  document.body.appendChild(bg);
+  bg.querySelector("#qr-close").onclick=function(){try{bg.parentNode.removeChild(bg)}catch(e){}};
+  bg.addEventListener("click",function(e){if(e.target===bg) try{bg.parentNode.removeChild(bg)}catch(e){}});
+}
+
+function exportPdf(){
+  var rows=schools.map(function(s){
+    var cls=classesForSchool(s.name, s.id);
+    var siswa=0,saldo=0; cls.forEach(function(c){siswa+=c.students||0;saldo+=c.money||0;});
+    return {name:s.name,status:({active:"Aktif",trial:"Trial",suspended:"Ditangguhkan"}[statusOf(s)]||statusOf(s)),code:s.activationCode||"",kelas:cls.length,siswa:siswa,saldo:saldo};
+  });
+  var w=window.open("","_blank");
+  if(!w){ toast("Izinkan popup untuk export",true); return; }
+  var body=rows.map(function(r){
+    return "<tr><td>"+h(r.name)+"</td><td>"+h(r.status)+"</td><td>"+h(r.code)+"</td><td style=\"text-align:right\">"+r.kelas+"</td><td style=\"text-align:right\">"+r.siswa+"</td><td style=\"text-align:right\">"+rp(r.saldo)+"</td></tr>";
+  }).join("");
+  w.document.write("<!DOCTYPE html><html><head><meta charset=utf-8><title>Laporan Sekolah</title><style>body{font-family:system-ui;padding:24px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #e8e2d8;padding:8px;text-align:left}th{background:#f5f3ef}@media print{button{display:none}}</style></head><body><button onclick=\"window.print()\" style=\"padding:10px 16px;margin-bottom:16px;border:0;border-radius:8px;background:#b45309;color:#fff;font-weight:600\">Cetak / Simpan PDF</button><h1>KasKelas — Laporan Sekolah</h1><p style=\"color:#78716c\">"+new Date().toLocaleString("id-ID")+" · "+rows.length+" sekolah</p><table><thead><tr><th>Sekolah</th><th>Status</th><th>Kode</th><th>Kelas</th><th>Siswa</th><th>Saldo</th></tr></thead><tbody>"+body+"</tbody></table></body></html>");
+  w.document.close();
+  logActivity("Export PDF");
+  toast("Pilih Simpan sebagai PDF di dialog cetak");
+}
+
+function bind(){
+  var fl=$("f-login");
+  if(fl) fl.onsubmit=function(ev){
+    ev.preventDefault();
+    var fd=new FormData(fl);
+    var email=String(fd.get("email")||"").trim(), pin=String(fd.get("pin")||"");
+    var btn=fl.querySelector('[type="submit"]');
+    if(btn){btn.disabled=true;btn.textContent="Masuk...";}
+    rpc("kk_sa_login",{p_email:email,p_pin:pin}).then(function(res){
+      if(!res||res.ok===false) throw new Error((res&&res.error)||"Login gagal");
+      setSess({email:email,pin:pin,name:res.name||"",wa:res.wa||""});
+      logActivity("Login: "+email);
+      toast("Selamat datang");
+      return syncAll().then(function(){ tab="home"; render(); });
+    }).catch(function(e){
+      toast(e.message||"Login gagal", true);
+      if(btn){btn.disabled=false;btn.textContent="Masuk ke Control";}
+    });
+  };
+
+  document.querySelectorAll("#nav button").forEach(function(b){
+    b.onclick=function(){ tab=b.getAttribute("data-tab"); selectedId=null; selectedData=null; lastSnap=""; render(); };
+  });
+
+  var syncBtns=document.querySelectorAll("#btn-sync,#btn-sync2,#qa-sync");
+  syncBtns.forEach(function(b){
+    if(!b) return;
+    b.onclick=function(){
+      toast("Menyinkronkan...");
+      syncAll().then(function(){ lastSnap=""; render(); toast("Sinkron selesai"); });
+    };
+  });
+
+  var flush=$("btn-flush");
+  if(flush) flush.onclick=function(){ flushOffQ(); };
+
+  var purge=$("btn-purge");
+  if(purge) purge.onclick=function(){
+    var sess=getSess(); if(!sess) return;
+    askPin("Bersihkan kelas tanpa sekolah").then(function(pin){
+      if(pin==null) return;
+      if(pin!==sess.pin){ toast("PIN salah",true); return; }
+      purgeOrphans();
+    });
+  };
+
+  var qaAdd=$("qa-add"), addSch=$("add-sch");
+  if(qaAdd) qaAdd.onclick=function(){ openSchoolModal(); };
+  if(addSch) addSch.onclick=function(){ openSchoolModal(); };
+  var qaInfo=$("qa-info"), addAnn=$("add-ann");
+  if(qaInfo) qaInfo.onclick=function(){ tab="info"; lastSnap=""; render(); setTimeout(function(){ openAnnModal(); },50); };
+  if(addAnn) addAnn.onclick=function(){ openAnnModal(); };
+  var qaExp=$("qa-export"), btnExp=$("btn-export");
+  if(qaExp) qaExp.onclick=exportPdf;
+  if(btnExp) btnExp.onclick=exportPdf;
+
+  var sq=$("sch-q");
+  if(sq){
+    sq.oninput=function(){ q=sq.value; lastSnap=""; render(); };
+  }
+  document.querySelectorAll("[data-fs]").forEach(function(c){
+    c.onclick=function(){ filterStatus=c.getAttribute("data-fs"); lastSnap=""; render(); };
+  });
+
+  document.querySelectorAll("[data-open-s]").forEach(function(el){
+    el.onclick=function(){ selectedId=el.getAttribute("data-open-s"); lastSnap=""; render(); };
+  });
+  var backSch=$("back-sch");
+  if(backSch) backSch.onclick=function(){ selectedId=null; lastSnap=""; render(); };
+  var editSch=$("edit-sch");
+  if(editSch) editSch.onclick=function(){
+    var s=null; for(var i=0;i<schools.length;i++) if(schools[i].id===selectedId) s=schools[i];
+    if(s) openSchoolModal(s);
+  };
+  var copyCode=$("copy-code");
+  if(copyCode) copyCode.onclick=function(){
+    var s=null; for(var i=0;i<schools.length;i++) if(schools[i].id===selectedId) s=schools[i];
+    if(s) copyText(s.activationCode);
+  };
+  var qrCode=$("qr-code");
+  if(qrCode) qrCode.onclick=function(){
+    var s=null; for(var i=0;i<schools.length;i++) if(schools[i].id===selectedId) s=schools[i];
+    if(s&&s.activationCode) showQr(s.activationCode);
+  };
+
+  document.querySelectorAll("[data-del-s]").forEach(function(el){
+    el.onclick=function(){
+      var id=el.getAttribute("data-del-s");
+      var s=null; for(var i=0;i<schools.length;i++) if(String(schools[i].id)===String(id)) s=schools[i];
+      if(!s) return;
+      var sess=getSess(); if(!sess) return;
+      askConfirmDelete(s.name).then(function(pin){
+        if(pin==null) return;
+        if(pin!==sess.pin){ toast("PIN salah",true); return; }
+        toast("Menghapus sekolah & kelas terkait...");
+        var cls=classesForSchool(s.name, s.id);
+        var chain=Promise.resolve();
+        cls.forEach(function(c){
+          chain=chain.then(function(){
+            return rpc("kk_sa_delete_class",{p_email:sess.email,p_pin:sess.pin,p_code:c.code})
+              .catch(function(){ enqueueOp({type:"delete_class",args:{p_email:sess.email,p_pin:sess.pin,p_code:c.code}}); });
+          });
+        });
+        return chain.then(function(){
+          return rpc("kk_sa_delete_school",{p_email:sess.email,p_pin:sess.pin,p_id:id}).catch(function(e){
+            enqueueOp({type:"delete_school",args:{p_email:sess.email,p_pin:sess.pin,p_id:id}});
+            throw e;
+          });
+        }).then(function(){
+          schools=schools.filter(function(x){return String(x.id)!==String(id);});
+          saveSchools(schools);
+          selectedId=null;
+          logActivity("Hapus sekolah: "+s.name);
+          toast("Sekolah dihapus");
+          return syncAll().then(function(){ lastSnap=""; render(); });
+        }).catch(function(e){
+          schools=schools.filter(function(x){return String(x.id)!==String(id);});
+          saveSchools(schools);
+          selectedId=null;
+          recomputeStats();
+          logActivity("Hapus sekolah (antrian): "+s.name);
+          toast(e.message||"Dihapus lokal, antri ke server", true);
+          lastSnap=""; render();
+        });
+      });
+    };
+  });
+
+  document.querySelectorAll("[data-del-cls]").forEach(function(el){
+    el.onclick=function(ev){
+      ev.stopPropagation();
+      var code=el.getAttribute("data-del-cls");
+      var sess=getSess(); if(!sess) return;
+      askPin("Hapus kelas "+code).then(function(pin){
+        if(pin==null) return;
+        if(pin!==sess.pin){ toast("PIN salah",true); return; }
+        function dropLocal(){
+          classList=(classList||[]).filter(function(c){
+            var n=normClass(c); return !(n&&n.code===code);
+          });
+          recomputeStats();
+        }
+        var args={p_email:sess.email,p_pin:sess.pin,p_code:code};
+        rpc("kk_sa_delete_class",args).then(function(res){
+          if(res&&res.ok===false) throw new Error(res.error||"Gagal hapus");
+          dropLocal();
+          logActivity("Hapus kelas: "+code);
+          toast("Kelas dihapus dari server");
+          return syncAll().then(function(){ lastSnap=""; render(); });
+        }).catch(function(e){
+          enqueueOp({type:"delete_class",args:args});
+          dropLocal();
+          logActivity("Hapus kelas (antrian): "+code);
+          toast(e.message||"Dihapus lokal, antri ke server", true);
+          lastSnap=""; render();
+        });
+      });
+    };
+  });
+
+  document.querySelectorAll("[data-open-data]").forEach(function(el){
+    el.onclick=function(){ selectedData=el.getAttribute("data-open-data"); lastSnap=""; render(); };
+  });
+  var backData=$("back-data");
+  if(backData) backData.onclick=function(){ selectedData=null; lastSnap=""; render(); };
+
+  document.querySelectorAll("[data-dann]").forEach(function(el){
+    el.onclick=function(){
+      var sess=getSess(); if(!sess) return;
+      askPin("Hapus pengumuman").then(function(pin){
+        if(pin==null||pin!==sess.pin){ if(pin!=null) toast("PIN salah",true); return; }
+        var id=el.getAttribute("data-dann");
+        rpc("kk_sa_delete_announcement",{p_email:sess.email,p_pin:sess.pin,p_id:id}).then(function(){
+          announcements=announcements.filter(function(a){return String(a.id)!==String(id);});
+          logActivity("Hapus broadcast");
+          toast("Dihapus");
+          lastSnap=""; render();
+        }).catch(function(e){
+          enqueueOp({type:"delete_ann",args:{p_email:sess.email,p_pin:sess.pin,p_id:id}});
+          announcements=announcements.filter(function(a){return String(a.id)!==String(id);});
+          toast(e.message||"Antri hapus", true);
+          lastSnap=""; render();
+        });
+      });
+    };
+  });
+  document.querySelectorAll("[data-edit-ann]").forEach(function(el){
+    el.onclick=function(){
+      var id=el.getAttribute("data-edit-ann");
+      var a=null; for(var i=0;i<announcements.length;i++) if(String(announcements[i].id)===String(id)) a=announcements[i];
+      openAnnModal(a||{});
+    };
+  });
+
+  var editProf=$("btn-edit-prof");
+  if(editProf) editProf.onclick=function(){
+    var sess=getSess()||{};
+    var bg=document.createElement("div"); bg.className="sheet-bg";
+    bg.innerHTML='<div class="sheet"><h3>Edit Profil</h3><form id="f-prof">'+
+      '<div class="f"><label>Nama</label><input name="name" value="'+h(sess.name||"")+'"/></div>'+
+      '<div class="f"><label>WhatsApp</label><input name="wa" value="'+h(sess.wa||"")+'" placeholder="08..."/></div>'+
+      '<div class="f"><label>PIN Baru (opsional)</label><input name="new_pin" type="password" inputmode="numeric" maxlength="8" placeholder="6-8 digit"/></div>'+
+      '<div style="display:flex;gap:8px"><button type="button" class="btn full" id="prof-c">Batal</button><button class="btn pri full" type="submit">Simpan</button></div></form></div>';
+    document.body.appendChild(bg);
+    bg.querySelector("#prof-c").onclick=function(){try{bg.parentNode.removeChild(bg)}catch(e){}};
+    bg.querySelector("#f-prof").onsubmit=function(ev){
+      ev.preventDefault();
+      var fd=new FormData(ev.target);
+      var np=String(fd.get("new_pin")||"");
+      if(np&&!/^\d{6,8}$/.test(np)){ toast("PIN 6-8 digit",true); return; }
+      rpc("kk_sa_update_profile",{p_email:sess.email,p_pin:sess.pin,p_name:fd.get("name")||null,p_wa:fd.get("wa")||null,p_new_pin:np||null,p_avatar:null}).then(function(){
+        sess.name=fd.get("name")||sess.name;
+        sess.wa=fd.get("wa")||sess.wa;
+        if(np) sess.pin=np;
+        setSess(sess);
+        logActivity("Update profil SA");
+        toast("Profil diperbarui");
+        try{bg.parentNode.removeChild(bg)}catch(e){}
+        render();
+      }).catch(function(e){ toast(e.message||"Gagal",true); });
+    };
+  };
+
+  var out=$("btn-out");
+  if(out) out.onclick=function(){
+    setSess(null); tab="home"; selectedId=null; selectedData=null; lastSnap="";
+    logActivity("Logout");
+    render();
+  };
+}
+
+var _pollT=null;
+function dataSnap(){
+  return JSON.stringify({s:stats,e:extraStats,n:schools.length,a:announcements.length,o:(window.__orphans||[]).length,q:getOffQ().length});
+}
+function startPoll(){
+  stopPoll();
+  var prev=dataSnap();
+  _pollT=setInterval(function(){
+    if(document.hidden) return;
+    if(!getSess()) return;
+    syncAll().then(function(){
+      var now=dataSnap();
+      if(now!==prev){ prev=now; softRender(); }
+    });
+  }, 4000);
+}
+function stopPoll(){ if(_pollT){ clearInterval(_pollT); _pollT=null; } }
+
+window.addEventListener("online",function(){ online=true; flushOffQ().then(function(){ softRender(); }); });
+window.addEventListener("offline",function(){ online=false; softRender(); });
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden && getSess()){ syncAll().then(softRender); }
+});
+
+
+try{
+  history.pushState({kk:1},"",location.href);
+  window.addEventListener("popstate",function(){
+    history.pushState({kk:1},"",location.href);
+    if(selectedId||selectedData){ selectedId=null; selectedData=null; lastSnap=""; render(); return; }
+    if(tab!=="home" && getSess()){ tab="home"; lastSnap=""; render(); return; }
+    if(window.confirm("Keluar dari KasKelas Control?")){ try{ history.go(-2); }catch(e){} }
+  });
+}catch(e){}
+
+function start(){
+  try{
+    activityLog=getAudit();
+    schools=getSchools();
+    recomputeStats();
+  }catch(e){ console.warn(e); }
+  // Tampilkan UI dulu dari cache lokal — jangan tunggu server (penting di content://)
+  try{ render(); }catch(e){
+    var app=document.getElementById("app");
+    if(app) app.innerHTML="<div style=\"padding:24px;font-family:sans-serif\"><b>Error UI</b><pre style=\"white-space:pre-wrap;color:#b91c1c\">"+String(e&&e.message||e)+"</pre><p style=\"margin-top:12px;color:#78716c\">Buka via HTTPS agar stabil. Atau clear data situs lalu muat ulang.</p></div>";
+  }
+  killSplash();
+  var sess=getSess();
+  if(sess){
+    syncAll().then(function(){
+      try{ softRender(); startPoll(); }catch(e){ console.warn(e); }
+    }).catch(function(e){ console.warn(e); });
+  }
+  if("serviceWorker" in navigator){
+    try{ navigator.serviceWorker.register("./sw.js").catch(function(){}); }catch(e){}
+  }
+}
+start();
+window.onerror=function(msg,src,line,col,err){
+  try{
+    var app=document.getElementById("app");
+    if(app && !String(app.innerHTML||"").trim()){
+      app.innerHTML="<div style=\"padding:24px;font-family:sans-serif\"><b>JS Error</b><pre>"+String(msg)+"\nline "+line+"</pre></div>";
+    }
+    var t=document.getElementById("toast");
+    if(t){ t.textContent=String(msg); t.className="toast show err"; }
+  }catch(e){}
+  return false;
+};
+
+})();
+</script>
+</body>
+</html>

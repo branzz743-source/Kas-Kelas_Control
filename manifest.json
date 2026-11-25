@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "KasKelas Control",
+  "short_name": "KK Control",
+  "description": "Konsol Super Admin KasKelas v1.0 — aktivasi sekolah, maintenance, dan broadcast.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#faf8f5",
+  "theme_color": "#1a1815",
+  "lang": "id",
+  "dir": "ltr",
+  "categories": ["education", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2378350f'/%3E%3Cstop offset='1' stop-color='%23b45309'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='%23faf8f5'/%3E%3Ccircle cx='256' cy='256' r='162' fill='url(%23g)'/%3E%3Ccircle cx='256' cy='256' r='126' fill='none' stroke='%23f59e0b' stroke-width='3' opacity='0.6'/%3E%3Ctext x='256' y='300' text-anchor='middle' font-size='120' font-weight='700' fill='%23ffffff' font-family='Georgia,serif'%3EKK%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
