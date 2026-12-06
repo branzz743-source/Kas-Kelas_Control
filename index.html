@@ -184,7 +184,7 @@ body{overflow:hidden;position:relative}
 </style>
 </head>
 <body>
-<div id="splash"><div class="splash-logo">KK</div><div class="splash-title">KasKelas Control</div><div class="splash-sub">Konsol Super Admin · v1.0</div></div>
+<div id="splash"><div class="splash-logo">KK</div><div class="splash-title">KasKelas Control</div><div class="splash-sub">Super Admin · v1.0</div></div>
 <div id="app"><div style="padding:40px 20px;text-align:center;color:#78716c;font-family:sans-serif"><div style="font-size:22px;font-weight:700;color:#b45309;margin-bottom:8px">KK</div>Memuat Control…</div></div>
 <nav id="nav" style="display:none"><div class="inner">
   <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1V9.5z"/></svg>Home</button>
@@ -210,6 +210,7 @@ var selectedId=null, selectedData=null, q="", filterStatus="all", syncing=false,
 var announcements=[], classList=[], activityLog=[], lastSnap="";
 var bulkMode=false, bulkIds={};
 var isLimitedProtocol = location.protocol === "content:" || location.protocol === "file:";
+var needSetup=false;
 
 function $(id){return document.getElementById(id)}
 function h(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
@@ -234,6 +235,7 @@ function copyText(text){
     navigator.clipboard.writeText(text).then(function(){toast("Disalin: "+text)}).catch(function(){fallback()});
   } else fallback();
 }
+function isUuid(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(v||""));}
 function getSess(){try{return JSON.parse(localStorage.getItem(SESS)||"null")}catch(e){return null}}
 function setSess(s){if(s)localStorage.setItem(SESS,JSON.stringify(s));else localStorage.removeItem(SESS)}
 function getSchools(){try{return JSON.parse(localStorage.getItem(SCH)||"[]")}catch(e){return []}}
@@ -257,8 +259,13 @@ function flushOffQ(){
   q.forEach(function(op){
     chain=chain.then(function(){
       var p;
-      if(op.type==="save_school") p=rpc("kk_sa_save_school",op.args);
-      else if(op.type==="delete_school") p=rpc("kk_sa_delete_school",op.args);
+      if(op.type==="save_school"){
+        if(op.args && op.args.p_id && !isUuid(op.args.p_id)) op.args.p_id=null;
+        p=rpc("kk_sa_save_school",op.args);
+      } else if(op.type==="delete_school"){
+        if(op.args && op.args.p_id && !isUuid(op.args.p_id)) p=Promise.resolve({ok:true,skipped:true});
+        else p=rpc("kk_sa_delete_school",op.args);
+      }
       else if(op.type==="delete_class") p=rpc("kk_sa_delete_class",op.args);
       else if(op.type==="save_ann") p=rpc("kk_sa_save_announcement",op.args);
       else if(op.type==="delete_ann") p=rpc("kk_sa_delete_announcement",op.args);
@@ -273,6 +280,13 @@ function flushOffQ(){
     logActivity("Flush offline queue");
     return syncAll().then(render);
   });
+}
+
+function clearOffQ(){
+  setOffQ([]);
+  toast("Antrian dibuang");
+  logActivity("Clear offline queue");
+  try{ render(); }catch(e){}
 }
 
 function getAudit(){try{return JSON.parse(localStorage.getItem(AUDIT)||"[]")}catch(e){return []}}
@@ -540,13 +554,29 @@ function connBanner(){
     html+='<div class="banner err"><span>'+icon("alert")+'</span><div><b>Offline</b> — perubahan disimpan ke antrian lokal dan dikirim saat online.</div></div>';
   }
   if(q.length){
-    html+='<div class="banner info"><span>'+icon("queue")+'</span><div style="flex:1"><b>'+q.length+' antrian pending</b> — aksi belum sampai ke server.<div style="margin-top:8px"><button class="btn pri" id="btn-flush" style="padding:8px 12px;font-size:12px"></button></div></div></div>';
+    var types=q.map(function(o){return o.type||"aksi"}).join(", ");
+    html+='<div class="banner info"><span>'+icon("queue")+'</span><div style="flex:1"><b>'+q.length+' antrian tertunda</b><div style="margin-top:2px;opacity:.85;font-size:12px">'+h(types)+' — belum sampai server (sering karena project pernah pause).</div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="btn-flush" style="padding:8px 14px;font-size:12.5px">Kirim sekarang</button><button class="btn" id="btn-clear-q" style="padding:8px 14px;font-size:12.5px">Buang antrian</button></div></div></div>';
   }
   return html;
 }
 
 function renderLogin(){
   $("nav").style.display="none";
+  if(needSetup){
+    return '<div class="an" style="min-height:calc(100vh - 48px);display:flex;flex-direction:column;justify-content:center;padding:20px 0">'+
+      '<div style="width:64px;height:64px;border-radius:18px;background:linear-gradient(145deg,#78350f,#b45309);display:grid;place-items:center;color:#fff;font-family:Fraunces,serif;font-size:24px;font-weight:700;margin:0 auto 16px;box-shadow:var(--sh)">KK</div>'+
+      '<div style="text-align:center;font-family:Fraunces,serif;font-size:24px;font-weight:600;margin-bottom:4px">Setup Super Admin</div>'+
+      '<div style="text-align:center;color:var(--mu);font-size:13.5px;margin-bottom:24px">Database baru — buat akun admin sekali saja</div>'+
+      connBanner()+
+      '<div class="card" style="border-radius:var(--r-xl);padding:22px 18px">'+
+      '<form id="f-setup">'+
+      '<div class="f"><label>Nama</label><input name="name" required placeholder="Nama Anda"/></div>'+
+      '<div class="f"><label>Email</label><input name="email" type="email" required autocomplete="username" placeholder="admin@email.com"/></div>'+
+      '<div class="f"><label>PIN (6–8 digit)</label><input name="pin" type="password" inputmode="numeric" minlength="6" maxlength="8" required autocomplete="new-password" placeholder="••••••"/></div>'+
+      '<div class="f"><label>WhatsApp (opsional)</label><input name="wa" type="tel" placeholder="08xx"/></div>'+
+      '<button class="btn pri full" type="submit">Buat Super Admin</button></form>'+
+      '<p style="font-size:12px;color:var(--mu);margin-top:12px;text-align:center">Setelah ini login dengan email &amp; PIN yang sama.</p></div></div>';
+  }
   return '<div class="an" style="min-height:calc(100vh - 48px);display:flex;flex-direction:column;justify-content:center;padding:20px 0">'+
     '<div style="width:64px;height:64px;border-radius:18px;background:linear-gradient(145deg,#78350f,#b45309);display:grid;place-items:center;color:#fff;font-family:Fraunces,serif;font-size:24px;font-weight:700;margin:0 auto 16px;box-shadow:var(--sh)">KK</div>'+
     '<div style="text-align:center;font-family:Fraunces,serif;font-size:24px;font-weight:600;margin-bottom:4px">KasKelas Control</div>'+
@@ -556,9 +586,9 @@ function renderLogin(){
     '<form id="f-login">'+
     '<div class="f"><label>Email</label><input name="email" type="email" required autocomplete="username" placeholder="admin@email.com"/></div>'+
     '<div class="f"><label>PIN</label><input name="pin" type="password" inputmode="numeric" required autocomplete="current-password" placeholder="••••••"/></div>'+
-    '<button class="btn pri full" type="submit">Masuk</button></form></div></div>';
+    '<button class="btn pri full" type="submit">Masuk</button></form>'+
+    '<p style="font-size:12px;color:var(--mu);margin-top:12px;text-align:center"><button type="button" id="btn-force-setup" style="background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer">Belum punya akun? Setup Super Admin</button></p></div></div>';
 }
-
 function renderHome(){
   var s=stats;
   var trialsoon=schools.filter(function(x){ var d=daysLeft(x.expires); return statusOf(x)==="trial" && d!=null && d<=7; }).length;
@@ -566,7 +596,7 @@ function renderHome(){
   var maintlate=schools.filter(function(x){ var d=daysLeft(x.expires); return statusOf(x)==="active" && d!=null && d<0; }).length;
   var log=activityLog.slice(0,6);
   return '<div class="an">'+
-    '<div class="top"><div class="brand"><div class="brand-ico">KK</div><div><b>KasKelas Control</b><small>Konsol Super Admin · v1.0</small></div></div>'+
+    '<div class="top"><div class="brand"><div class="brand-ico">KK</div><div><b>KasKelas Control</b><small>Super Admin · v1.0</small></div></div>'+
     '<div class="rt"><button class="ib" id="btn-sync" title="Sync">'+icon("sync")+'</button></div></div>'+
     connBanner()+
     '<div class="hero"><div style="display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1"><small>Total uang terkelola</small><span class="sa-online '+(online?"on":"")+'">'+(online?"Online":"Offline")+'</span></div><div class="big" data-count="'+s.money+'" data-prefix="Rp ">Rp 0</div><div class="meta"><span data-count="'+s.tx+'">0</span> transaksi · <span data-count="'+s.students+'">0</span> siswa</div></div>'+
@@ -593,7 +623,7 @@ function renderHome(){
         '<p style="font-size:13px;color:var(--tx2);margin-bottom:10px">Kelas tanpa sekolah terdaftar. Bersihkan agar app KK tidak menampilkan data sisa.</p>'+
         '<button class="btn red full" id="btn-purge">Bersihkan kelas tanpa sekolah</button></div>'
       : '')+
-    (trialsoon? '<div class="banner warn"><span>'+icon("alert")+'</span><div><b>'+trialsoon+' trial</b> akan habis ≤ 7 hari. Ubah ke Aktif setelah bayar aktivasi.</div></div>':'')+
+    (trialsoon? '<div class="banner warn"><span>'+icon("alert")+'</span><div><b>'+trialsoon+' trial</b> akan habis ≤ 7 hari. Ubah status ke Aktif setelah sekolah berlangganan.</div></div>':'')+
     (maintsoon? '<div class="banner warn"><span>'+icon("alert")+'</span><div><b>'+maintsoon+' sekolah</b> maintenance ≤ 14 hari.</div></div>':'')+
     (maintlate? '<div class="banner warn"><span>'+icon("alert")+'</span><div><b>'+maintlate+' sekolah</b> maintenance sudah lewat — perpanjang atau set Ditangguhkan.</div></div>':'')+
     ''+
@@ -643,7 +673,7 @@ function renderSchools(){
       (s.expires?'<div class="row"><span class="dim">'+(st==="trial"?"Trial sampai":"Maintenance sampai")+'</span><span class="val">'+h(String(s.expires).slice(0,10))+(left!=null?(' · '+(left>=0?left+' hari':'lewat '+Math.abs(left)+' hari')):'')+'</span></div>':'')+
       (s.notes?'<div class="row"><span class="dim">Catatan</span><span class="val">'+h(s.notes)+'</span></div>':'')+
       '</div>'+
-      '<div class="card"><h3>Kode Aktivasi</h3>'+
+      '<div class="card"><h3>Kode sekolah</h3><p class="mu" style="font-size:12px;margin:-4px 0 10px">Dibagikan ke bendahara untuk menautkan kelas (otomatis).</p>'+
       '<input id="code-field" readonly value="'+h(s.activationCode)+'" class="mono" style="width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;font-weight:600;color:var(--accent);margin-bottom:10px;background:var(--sf2)" onclick="this.select()"/>'+
       '<div style="display:flex;gap:8px">'+
       '<button class="btn full" id="copy-code">'+icon("copy")+' Salin</button>'+
@@ -651,7 +681,7 @@ function renderSchools(){
       '</div></div>'+
       '<div class="sep">Kelas di sekolah ini</div>';
     if(!cls.length){
-      html+='<div class="empty"><div class="eico">'+icon("schools")+'</div><b>Belum ada kelas</b><p>Kelas dibuat dari app KasKelas saat bendahara mendaftar dengan kode aktivasi.</p></div>';
+      html+='<div class="empty"><div class="eico">'+icon("schools")+'</div><b>Belum ada kelas</b><p>Kelas dibuat dari app KasKelas saat bendahara mendaftarkan kelas.</p></div>';
     } else {
       cls.forEach(function(c){
         html+='<div class="list-item" data-open-cls="'+h(c.code)+'">'+
@@ -789,7 +819,8 @@ function renderProfile(){
     '<button class="btn full" id="btn-edit-prof" style="margin-bottom:10px">'+icon("edit")+' Edit profil / PIN</button>'+
     '<button class="btn full" id="btn-sync" style="margin-bottom:10px">'+icon("sync")+' Sinkronkan</button>'+
     '<button class="btn full" id="btn-export" style="margin-bottom:10px">'+icon("download")+' Export data CSV</button>'+
-    '<button class="btn full" id="btn-flush" style="margin-bottom:10px"> ('+getOffQ().length+')</button>'+
+    '<button class="btn full" id="btn-flush" style="margin-bottom:10px">Kirim antrian ('+getOffQ().length+')</button>'+
+    (getOffQ().length?'<button class="btn full" id="btn-clear-q" style="margin-bottom:10px">Buang antrian</button>':'')+
     '<div class="card"><h3>Aktivitas selama ini</h3>'+
     (audit.length
       ? '<div class="timeline">'+audit.map(function(a){
@@ -879,7 +910,7 @@ function openSchoolModal(s){
     '</select></div>'+
     '<p style="font-size:12px;color:var(--mu);margin:-4px 0 12px">Aktif = sekolah sudah beli, pakai selamanya. Maintenance = biaya server (tanggal di bawah). Ditangguhkan = cloud pause, data tidak dihapus.</p>'+
     '<div class="f"><label id="exp-label">'+(statusOf(s)==="active"||statusOf(s)==="suspended"?"Maintenance lunas sampai":"Trial sampai")+'</label><input name="expires" type="date" value="'+(s.expires?String(s.expires).slice(0,10):(function(){var d=new Date();d.setDate(d.getDate()+14);return d.toISOString().slice(0,10)})())+'"/></div>'+
-    '<div class="f"><label>Kode Aktivasi</label><input name="activationCode" class="mono" value="'+h(s.activationCode||genCode())+'"/></div>'+
+    '<input type="hidden" name="activationCode" value="'+h(s.activationCode||genCode())+'"/>'+
     '<div class="f"><label>Catatan internal</label><textarea name="notes" placeholder="Catatan SA...">'+h(s.notes||"")+'</textarea></div>'+
     '<div style="display:flex;gap:8px"><button type="button" class="btn full" id="sch-c">Batal</button><button class="btn pri full" type="submit">Simpan</button></div>'+
     '</form></div>';
@@ -892,9 +923,10 @@ function openSchoolModal(s){
     ev.preventDefault();
     var sess=getSess(); if(!sess) return;
     var fd=new FormData(ev.target);
+    var rawId=fd.get("id")||"";
     var args={
       p_email:sess.email, p_pin:sess.pin,
-      p_id:fd.get("id")||null,
+      p_id:isUuid(rawId)?rawId:null,
       p_name:fd.get("name"),
       p_contact:fd.get("contact")||null,
       p_status:fd.get("status"),
@@ -903,9 +935,9 @@ function openSchoolModal(s){
       p_activation_code:fd.get("activationCode"),
       p_notes:fd.get("notes")||null
     };
-    function applyLocal(){
+    function applyLocal(serverId){
       var obj={
-        id:args.p_id||("local-"+Date.now()),
+        id:serverId||(isUuid(rawId)?rawId:("local-"+Date.now())),
         name:args.p_name, contact:args.p_contact||"", status:args.p_status, plan:args.p_plan,
         expires:args.p_expires, notes:args.p_notes||"", activationCode:args.p_activation_code, logo:""
       };
@@ -918,14 +950,15 @@ function openSchoolModal(s){
     if(saveBtn){ saveBtn.disabled=true; saveBtn.textContent="Menyimpan..."; }
     rpc("kk_sa_save_school",args).then(function(res){
       if(res&&res.ok===false) throw new Error(res.error||"Gagal simpan");
-      applyLocal();
+      applyLocal(res&&(res.id||res.school_id)||null);
+      if(res&&res.activation_code) args.p_activation_code=res.activation_code;
       logActivity((isEdit?"Update":"Buat")+" sekolah: "+args.p_name);
-      toast("Sekolah disimpan");
+      toast("Sekolah disimpan ke server");
       try{bg.parentNode.removeChild(bg)}catch(e){}
       return syncAll().then(render);
     }).catch(function(e){
       enqueueOp({type:"save_school",args:args});
-      applyLocal();
+      applyLocal(null);
       logActivity((isEdit?"Update":"Buat")+" sekolah (offline): "+args.p_name);
       toast(e.message||"Disimpan offline", true);
       try{bg.parentNode.removeChild(bg)}catch(e2){}
@@ -1016,12 +1049,40 @@ function bind(){
       setSess({email:email,pin:pin,name:res.name||"",wa:res.wa||""});
       logActivity("Login: "+email);
       toast("Selamat datang");
+      needSetup=false;
       return syncAll().then(function(){ tab="home"; render(); });
     }).catch(function(e){
       toast(e.message||"Login gagal", true);
-      if(btn){btn.disabled=false;btn.textContent="Masuk ke Control";}
+      if(btn){btn.disabled=false;btn.textContent="Masuk";}
     });
   };
+
+  var fs=$("f-setup");
+  if(fs) fs.onsubmit=function(ev){
+    ev.preventDefault();
+    var fd=new FormData(fs);
+    var email=String(fd.get("email")||"").trim();
+    var pin=String(fd.get("pin")||"");
+    var name=String(fd.get("name")||"").trim();
+    var wa=String(fd.get("wa")||"").trim();
+    if(pin.length<6){ toast("PIN minimal 6 digit", true); return; }
+    var btn=fs.querySelector('[type="submit"]');
+    if(btn){btn.disabled=true;btn.textContent="Menyimpan...";}
+    rpc("kk_sa_setup",{p_email:email,p_pin:pin,p_name:name,p_wa:wa}).then(function(res){
+      if(!res||res.ok===false) throw new Error((res&&res.error)||"Setup gagal");
+      setSess({email:email,pin:pin,name:name,wa:wa});
+      needSetup=false;
+      logActivity("Setup Super Admin: "+email);
+      toast("Super Admin dibuat");
+      return syncAll().then(function(){ tab="home"; render(); });
+    }).catch(function(e){
+      toast(e.message||"Setup gagal", true);
+      if(btn){btn.disabled=false;btn.textContent="Buat Super Admin";}
+    });
+  };
+
+  var bfs=$("btn-force-setup");
+  if(bfs) bfs.onclick=function(){ needSetup=true; render(); };
 
   document.querySelectorAll("#nav button").forEach(function(b){
     b.onclick=function(){ tab=b.getAttribute("data-tab"); selectedId=null; selectedData=null; lastSnap=""; render(); };
@@ -1037,7 +1098,9 @@ function bind(){
   });
 
   var flush=$("btn-flush");
-  if(flush) flush.onclick=function(){ flushOffQ(); };
+  if(flush) flush.onclick=function(){ flushOffQ().then(function(){ try{render()}catch(e){} }); };
+  var clr=$("btn-clear-q");
+  if(clr) clr.onclick=function(){ if(confirm("Buang semua antrian lokal? Aksi yang belum ke server tidak akan dikirim.")) clearOffQ(); };
 
   var purge=$("btn-purge");
   if(purge) purge.onclick=function(){
@@ -1107,6 +1170,8 @@ function bind(){
           });
         });
         return chain.then(function(){
+          // ID lokal (local-xxx) bukan UUID — jangan kirim ke server
+          if(!isUuid(id)) return Promise.resolve();
           return rpc("kk_sa_delete_school",{p_email:sess.email,p_pin:sess.pin,p_id:id}).catch(function(e){
             enqueueOp({type:"delete_school",args:{p_email:sess.email,p_pin:sess.pin,p_id:id}});
             throw e;
@@ -1283,9 +1348,19 @@ function start(){
   killSplash();
   var sess=getSess();
   if(sess){
-    syncAll().then(function(){
+    var boot=Promise.resolve();
+    if(online && getOffQ().length) boot=flushOffQ();
+    boot.then(function(){ return syncAll(); }).then(function(){
       try{ softRender(); startPoll(); }catch(e){ console.warn(e); }
     }).catch(function(e){ console.warn(e); });
+  } else {
+    rpc("kk_sa_has_admin",{}).then(function(res){
+      needSetup = !(res && res.has_admin === true);
+      try{ render(); }catch(e){}
+    }).catch(function(){
+      needSetup = true;
+      try{ render(); }catch(e){}
+    });
   }
   if("serviceWorker" in navigator){
     try{ navigator.serviceWorker.register("./sw.js").catch(function(){}); }catch(e){}
