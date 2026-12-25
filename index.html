@@ -486,7 +486,7 @@ function purgeOrphans(){
   });
   return chain.then(function(){
     logActivity("Bersihkan "+list.length+" kelas tanpa sekolah");
-    toast(failed?"Sebagian gagal — cek antrian offline":"Kelas tanpa sekolah dibersihkan");
+    toast(failed?"Sebagian gagal — cek antrian offline":"Semua kelas hantu dihapus dari server");
     return syncAll().then(render);
   });
 }
@@ -762,10 +762,28 @@ function renderData(){
     '</div>'+
     '<div class="card"><div class="row"><span class="dim">Total Uang</span><span class="val" style="color:var(--accent);font-size:16px">'+rp(stats.money)+'</span></div></div>'+
     ((stats.orphans||0)>0
-      ? '<div class="card" style="border-color:var(--er-bd)"><h3 style="color:var(--er)">Kelas tanpa sekolah · '+stats.orphans+'</h3>'+
-        '<p style="font-size:13px;color:var(--tx2);margin-bottom:10px">Tidak terhubung ke sekolah mana pun.</p>'+
-        '<button class="btn red full" id="btn-purge">Bersihkan semua</button></div>'
-      : '')+
+      ? '<div class="card" style="border-color:var(--er-bd);background:var(--er-bg)"><h3 style="color:var(--er)">Kelas hantu · '+stats.orphans+'</h3>'+
+        '<p style="font-size:13px;color:var(--tx2);margin-bottom:10px">Tidak terhubung ke sekolah di Control. Hapus = hilang di server & tidak muncul di app KK setelah sync.</p>'+
+        ((window.__orphans||[]).map(function(c){
+          return '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--er-bd)"><div><b>'+h(c.name||c.code)+'</b><div class="mono" style="font-size:11px;color:var(--mu)">'+h(c.code)+' · '+(h(c.school)||'tanpa sekolah')+'</div></div>'+
+            '<button class="btn red" data-del-cls="'+h(c.code)+'" style="padding:6px 10px;font-size:12px">Hapus</button></div>';
+        }).join(""))+
+        '<button class="btn red full" id="btn-purge" style="margin-top:12px">Hapus semua kelas hantu</button></div>'
+      : '<div class="banner" style="background:var(--ok-bg);border-color:var(--ok-bd)"><span>'+icon("check")+'</span><div>Tidak ada kelas hantu. Semua kelas terhubung ke sekolah.</div></div>')+
+    '<div class="sep">Semua kelas di server</div>'+
+    (function(){
+      var all=(window.__norms||[]).concat(window.__orphans||[]);
+      if(!all.length) return '<div class="empty"><p>Belum ada kelas di server.</p></div>';
+      return all.map(function(c){
+        var ghost = (window.__orphans||[]).some(function(o){ return o.code===c.code; });
+        return '<div class="card" style="padding:12px 14px'+(ghost?';border-color:var(--er-bd)':'')+'">'+
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'+
+          '<div><b style="font-size:14px">'+h(c.name||c.code)+'</b>'+(ghost?' <span class="badge off">Hantu</span>':'')+
+          '<div class="mono" style="font-size:11px;color:var(--mu);margin-top:2px">'+h(c.code)+'</div>'+
+          '<div style="font-size:12px;color:var(--tx2);margin-top:4px">Sekolah: '+(h(c.school)||'—')+' · '+(c.students||0)+' siswa · '+rp(c.money||0)+'</div></div>'+
+          '<button class="btn red" data-del-cls="'+h(c.code)+'" style="padding:8px 12px;flex-shrink:0">Hapus</button></div></div>';
+      }).join("");
+    })()+
     '<div class="sep">Per Sekolah</div>';
   if(!schools.length){
     html+='<div class="empty"><b>Belum ada sekolah</b><p>Data hierarki akan muncul setelah ada sekolah terdaftar.</p></div>';
