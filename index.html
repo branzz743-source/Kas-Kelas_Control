@@ -246,6 +246,19 @@ body::before{content:"";position:fixed;top:-80px;right:-60px;width:240px;height:
 .badge.off{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
 
 /* premium-match */
+
+/* layout-clean */
+#app{padding:0 16px 100px}
+.top{padding:12px 0 8px;margin-bottom:4px}
+.sep{margin:20px 0 10px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);font-weight:600}
+.card{margin-bottom:10px}
+.list-item{margin-bottom:8px}
+.money-banner{margin:4px 0 14px}
+.ghost-ok{margin:0 0 14px}
+.statbox .n{font-variant-numeric:tabular-nums}
+.hero .big{font-variant-numeric:tabular-nums}
+.timeline .tl-item{padding-bottom:12px}
+
 </style>
 </head>
 <body>
@@ -357,11 +370,52 @@ function clearOffQ(){
 function getAudit(){try{return JSON.parse(localStorage.getItem(AUDIT)||"[]")}catch(e){return []}}
 function logActivity(msg){
   var list=getAudit();
-  list.unshift({t:Date.now(), msg:String(msg||"")});
+  list.unshift({t:Date.now(), id:"a_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), msg:String(msg||"")});
   if(list.length>80) list=list.slice(0,80);
   localStorage.setItem(AUDIT, JSON.stringify(list));
   activityLog=list;
 }
+function saveAudit(list){
+  localStorage.setItem(AUDIT, JSON.stringify(list||[]));
+  activityLog=list||[];
+}
+function deleteAudit(id){
+  var list=getAudit().filter(function(a){ return String(a.id||a.t)!==String(id); });
+  saveAudit(list);
+}
+function openAuditSheet(){
+  var list=getAudit();
+  var bg=document.createElement("div"); bg.className="sheet-bg";
+  var rows = list.length ? list.map(function(a){
+    var d=new Date(a.t);
+    var id=a.id||a.t;
+    return '<div class="tl-item" style="position:relative;padding-right:40px"><div class="t">'+h(a.msg)+'</div><div class="d">'+d.toLocaleString("id-ID")+'</div>'+
+      '<button data-del-audit="'+h(String(id))+'" style="position:absolute;right:0;top:4px;border:0;background:#fee2e2;color:#dc2626;border-radius:8px;width:32px;height:32px;font-size:14px;cursor:pointer">🗑</button></div>';
+  }).join("") : '<p style="font-size:13px;color:var(--mu);text-align:center;padding:20px 0">Belum ada aktivitas</p>';
+  bg.innerHTML='<div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h3 style="margin:0">Aktivitas</h3><button class="ib" id="audit-close" style="font-size:18px">✕</button></div>'+
+    (list.length?'<button class="btn red full" id="audit-clear" style="margin-bottom:12px">Hapus semua aktivitas</button>':'')+
+    '<div class="timeline">'+rows+'</div></div>';
+  document.body.appendChild(bg);
+  bg.addEventListener("click", function(e){ if(e.target===bg) bg.remove(); });
+  var cl=$("audit-close"); if(cl) cl.onclick=function(){ bg.remove(); };
+  var clr=$("audit-clear");
+  if(clr) clr.onclick=function(){
+    if(!confirm("Hapus semua log aktivitas?")) return;
+    saveAudit([]); bg.remove(); lastSnap=""; render(); toast("Aktivitas dikosongkan");
+  };
+  bg.querySelectorAll("[data-del-audit]").forEach(function(btn){
+    btn.onclick=function(){
+      deleteAudit(btn.getAttribute("data-del-audit"));
+      bg.remove();
+      openAuditSheet();
+      lastSnap="";
+      // soft refresh home activity if visible
+      try{ render(); }catch(e){}
+      toast("Dihapus");
+    };
+  });
+}
+
 
 function rpc(fn, args){
   return fetch(SB_URL+"/rest/v1/rpc/"+fn,{
@@ -675,7 +729,7 @@ function renderHome(){
   var log=activityLog.slice(0,6);
   var html='<div class="an">'+
     '<div class="top"><div class="brand"><div class="brand-ico">KK</div><div><b>KasKelas Control</b><small>Super Admin · v1.0</small></div></div>'+
-    '<div class="rt"><button class="ib" id="btn-help" title="Bantuan" style="width:36px;height:36px;border-radius:50%;background:var(--sf);border:1px solid var(--bd);font-weight:700;color:var(--accent)">?</button></div></div>'+
+    '<div class="rt"></div></div>'+
     connBanner()+
     '<div class="hero"><div style="display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1"><small style="letter-spacing:.06em;text-transform:uppercase;opacity:.8;font-size:11px">Total Uang Terkelola</small><span class="sa-online '+(online?"on":"")+'">'+(online?"Online":"Offline")+'</span></div><div class="big" data-count="'+s.money+'" data-prefix="Rp ">Rp 0</div><div class="meta"><span data-count="'+s.tx+'">0</span> transaksi · <span data-count="'+s.students+'">0</span> siswa</div></div>'+
     '<div class="grid4" style="margin-bottom:10px">'+
@@ -697,11 +751,13 @@ function renderHome(){
     '<div class="qa-item" id="qa-export"><div class="qi">'+icon("download")+'</div><span>Export PDF</span></div>'+
     '</div>'+
     '<div class="card" style="padding:16px">'+
-    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-family:Fraunces,serif;font-size:15px">Aktivitas selama ini</b><button class="ib" id="btn-audit-all" style="font-size:12px;color:var(--accent);width:auto;padding:0 8px;font-weight:600">Lihat semua ›</button></div>';
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-family:Fraunces,serif;font-size:15px">Aktivitas selama ini</b><button type="button" id="btn-audit-all" style="border:0;background:none;font-size:12px;color:var(--accent);font-weight:600;cursor:pointer;font-family:inherit">Lihat semua ›</button></div>';
   if(log.length){
     html+='<div class="timeline">'+log.map(function(a){
       var d=new Date(a.t||a.time||Date.now());
-      return '<div class="tl-item"><div class="t">'+h(a.msg||a.text||"")+'</div><div class="d">'+d.toLocaleString("id-ID")+'</div></div>';
+      var id=a.id||a.t;
+      return '<div class="tl-item" style="position:relative;padding-right:36px"><div class="t">'+h(a.msg||a.text||"")+'</div><div class="d">'+d.toLocaleString("id-ID")+'</div>'+
+        '<button type="button" data-del-audit="'+h(String(id))+'" style="position:absolute;right:0;top:2px;border:0;background:#fee2e2;color:#dc2626;border-radius:8px;width:28px;height:28px;font-size:12px;cursor:pointer;line-height:1">🗑</button></div>';
     }).join("")+'</div>';
   } else {
     html+='<p style="font-size:13px;color:var(--mu);text-align:center;padding:12px 0">Belum ada aktivitas</p>';
@@ -762,7 +818,7 @@ function renderSchools(){
 
   var list=filteredSchools();
   var html='<div class="an"><div class="top"><div class="brand"><div class="brand-ico">KK</div><div><b>Sekolah</b><small>Daftar sekolah</small></div></div>'+
-    '<div class="rt"><button class="ib" id="btn-help" title="Bantuan" style="width:36px;height:36px;border-radius:50%;background:var(--sf);border:1px solid var(--bd);font-weight:700;color:var(--accent)">?</button></div></div>'+
+    '<div class="rt"></div></div>'+
     connBanner()+
     '<button class="btn pri full" id="add-sch" style="margin-bottom:14px;padding:16px;font-size:15px;border-radius:var(--r-lg)">+ Sekolah Baru</button>'+
     '<div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg><input id="sch-q" placeholder="Cari nama, kontak, kode..." value="'+h(q)+'"/></div>'+
@@ -790,23 +846,65 @@ function renderSchools(){
 }
 
 function renderData(){
+  // Detail per sekolah
+  if(selectedData){
+    var schName=selectedData;
+    var sch=null;
+    for(var i=0;i<schools.length;i++){
+      if(String(schools[i].name||"")===String(schName) || String(schools[i].id)===String(schName)){ sch=schools[i]; break; }
+    }
+    var cls=classesForSchool(sch?sch.name:schName, sch?sch.id:null);
+    var sum=0, stu=0, tx=0;
+    cls.forEach(function(c){ sum+=c.money||0; stu+=c.students||0; tx+=c.tx||0; });
+    var st=sch?statusOf(sch):"trial";
+    var html='<div class="an"><div class="top"><button class="ib" id="back-data">‹</button><div class="brand"><div><b>'+h(sch?sch.name:schName)+'</b><small>Detail data sekolah</small></div></div><div class="rt"></div></div>'+
+      connBanner()+
+      '<div class="money-banner"><div class="lbl">Saldo sekolah</div><div class="amt" data-count="'+sum+'" data-prefix="Rp ">Rp 0</div><div class="sub"><span data-count="'+cls.length+'">0</span> kelas · <span data-count="'+stu+'">0</span> siswa · <span data-count="'+tx+'">0</span> transaksi</div></div>'+
+      '<div class="grid3" style="margin-bottom:14px">'+
+      '<div class="statbox"><div class="n" data-count="'+cls.length+'">0</div><div class="l">Kelas</div></div>'+
+      '<div class="statbox"><div class="n" data-count="'+stu+'">0</div><div class="l">Siswa</div></div>'+
+      '<div class="statbox"><div class="n" data-count="'+sum+'" data-prefix="Rp ">0</div><div class="l">Saldo</div></div>'+
+      '</div>';
+    if(sch){
+      html+='<div class="card" style="padding:14px;margin-bottom:12px">'+
+        '<div class="row"><span class="dim">Status</span><span class="val">'+badgeHtml(st)+'</span></div>'+
+        '<div class="row"><span class="dim">Kode</span><span class="val mono">'+h(sch.activation_code||sch.code||sch.activationCode||"—")+'</span></div>'+
+        '<div class="row" style="border:0"><span class="dim">Kadaluarsa</span><span class="val">'+h(sch.expires||"—")+'</span></div></div>';
+    }
+    html+='<div class="sep">Kelas di sekolah ini</div>';
+    if(!cls.length){
+      html+='<div class="empty"><b>Belum ada kelas</b><p>Kelas muncul setelah bendahara mendaftarkan di app KasKelas.</p></div>';
+    } else {
+      cls.forEach(function(c){
+        var av=(h(c.name||c.code).replace(/[^A-Za-z0-9]/g,"").slice(0,4)||"KL").toUpperCase();
+        html+='<div class="card" style="padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:8px">'+
+          '<div class="avatar sm" style="border-radius:12px">'+av.slice(0,4)+'</div>'+
+          '<div style="flex:1;min-width:0"><b style="font-size:14px">'+h(c.name||c.code)+'</b>'+
+          '<div class="mono" style="font-size:11px;color:var(--mu);margin-top:2px">'+h(c.code)+'</div>'+
+          '<div style="font-size:12px;color:var(--tx2);margin-top:4px"><span data-count="'+(c.students||0)+'">0</span> siswa · <span data-count="'+(c.money||0)+'" data-prefix="Rp ">Rp 0</span></div></div>'+
+          '<button class="del-pill" data-del-cls="'+h(c.code)+'">Hapus</button></div>';
+      });
+    }
+    return html+'</div>';
+  }
+
   var s=stats;
   var orphans=window.__orphans||[];
   var norms=window.__norms||[];
   var html='<div class="an"><div class="top"><div class="brand"><div class="brand-ico">KK</div><div><b>Data</b><small>Hierarki global</small></div></div>'+
-    '<div class="rt"><button class="ib" id="btn-sync" title="Sync">↻</button></div></div>'+
+    '<div class="rt"><button class="ib" id="btn-sync" title="Sync">'+icon("sync")+'</button></div></div>'+
     connBanner()+
     '<div class="grid3" style="margin-bottom:10px">'+
-    '<div class="statbox"><div class="stat-ico brown">🏫</div><div class="n" data-count="'+s.schools+'">0</div><div class="l">Sekolah</div></div>'+
-    '<div class="statbox"><div class="stat-ico brown">👥</div><div class="n" data-count="'+s.classes+'">0</div><div class="l">Kelas</div></div>'+
-    '<div class="statbox"><div class="stat-ico brown">👤</div><div class="n" data-count="'+s.students+'">0</div><div class="l">Siswa</div></div>'+
+    '<div class="statbox"><div class="stat-ico brown">'+icon("schools")+'</div><div class="n" data-count="'+s.schools+'">0</div><div class="l">Sekolah</div></div>'+
+    '<div class="statbox"><div class="stat-ico brown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div><div class="n" data-count="'+s.classes+'">0</div><div class="l">Kelas</div></div>'+
+    '<div class="statbox"><div class="stat-ico brown">'+icon("profile")+'</div><div class="n" data-count="'+s.students+'">0</div><div class="l">Siswa</div></div>'+
     '</div>'+
     '<div class="grid3" style="margin-bottom:14px">'+
-    '<div class="statbox"><div class="stat-ico peach">💼</div><div class="n">'+(extraStats.bendahara||0)+'</div><div class="l">Bendahara</div></div>'+
-    '<div class="statbox"><div class="stat-ico peach">🎓</div><div class="n">'+(extraStats.walkes||0)+'</div><div class="l">Wali Kelas</div></div>'+
-    '<div class="statbox"><div class="stat-ico peach">⇄</div><div class="n" data-count="'+s.tx+'">0</div><div class="l">Transaksi</div></div>'+
+    '<div class="statbox"><div class="stat-ico peach"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a4 4 0 00-8 0v2"/></svg></div><div class="n" data-count="'+(extraStats.bendahara||0)+'">0</div><div class="l">Bendahara</div></div>'+
+    '<div class="statbox"><div class="stat-ico peach">'+icon("profile")+'</div><div class="n" data-count="'+(extraStats.walkes||0)+'">0</div><div class="l">Wali Kelas</div></div>'+
+    '<div class="statbox"><div class="stat-ico peach"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16l-4-4 4-4M17 8l4 4-4 4M14 4l-4 16"/></svg></div><div class="n" data-count="'+s.tx+'">0</div><div class="l">Transaksi</div></div>'+
     '</div>'+
-    '<div class="money-banner"><div class="lbl">💳 Total Uang</div><div class="amt" data-count="'+s.money+'" data-prefix="Rp ">Rp 0</div><div class="sub">Seluruh transaksi semua sekolah</div></div>';
+    '<div class="money-banner"><div class="lbl">Total Uang</div><div class="amt" data-count="'+s.money+'" data-prefix="Rp ">Rp 0</div><div class="sub">Seluruh transaksi semua sekolah</div></div>';
   if(orphans.length){
     html+='<div class="banner" style="background:var(--er-bg);border-color:var(--er-bd)"><span>⚠</span><div><b>'+orphans.length+' kelas hantu</b><div style="font-size:12px;margin-top:2px">Tidak terhubung ke sekolah. Hapus di bawah.</div></div></div>';
   } else {
@@ -820,12 +918,12 @@ function renderData(){
     all.forEach(function(c){
       var ghost=orphans.some(function(o){return o.code===c.code;});
       var av=(h(c.name||c.code).replace(/[^A-Za-z0-9]/g,"").slice(0,4)||"KL").toUpperCase();
-      html+='<div class="card" style="padding:14px;display:flex;align-items:center;gap:12px'+(ghost?';border-color:var(--er-bd)':'')+'">'+
+      html+='<div class="card" style="padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:8px'+(ghost?';border-color:var(--er-bd)':'')+'">'+
         '<div class="avatar sm" style="border-radius:12px">'+av.slice(0,4)+'</div>'+
         '<div style="flex:1;min-width:0"><b style="font-size:14px">'+h(c.name||c.code)+'</b>'+
-        '<div style="font-size:12px;color:var(--mu);margin-top:2px">🏫 '+(h(c.school)||"tanpa sekolah")+'</div>'+
-        '<div style="font-size:12px;color:var(--tx2);margin-top:2px">👤 '+(c.students||0)+' siswa · 💰 '+rp(c.money||0)+'</div></div>'+
-        '<button class="del-pill" data-del-cls="'+h(c.code)+'">🗑 Hapus</button></div>';
+        '<div style="font-size:12px;color:var(--mu);margin-top:2px">'+h(c.school||"tanpa sekolah")+'</div>'+
+        '<div style="font-size:12px;color:var(--tx2);margin-top:2px"><span data-count="'+(c.students||0)+'">0</span> siswa · <span data-count="'+(c.money||0)+'" data-prefix="Rp ">Rp 0</span></div></div>'+
+        '<button class="del-pill" data-del-cls="'+h(c.code)+'">Hapus</button></div>';
     });
   }
   html+='<div class="sep">Per Sekolah</div>';
@@ -835,10 +933,10 @@ function renderData(){
     schools.forEach(function(sch){
       var cl=classesForSchool(sch.name, sch.id);
       var sum=0; cl.forEach(function(c){sum+=c.money||0;});
-      html+='<div class="list-item" data-open-data="'+h(sch.name)+'">'+
-        '<div class="row-ico">🏫</div>'+
-        '<div class="meta"><b>'+h(sch.name)+'</b><span>'+cl.length+' kelas</span></div>'+
-        '<div class="right" style="font-weight:600;color:var(--accent)">'+rp(sum)+'</div></div>';
+      html+='<div class="list-item" data-open-data="'+h(sch.name)+'" style="cursor:pointer">'+
+        '<div class="row-ico">'+icon("schools")+'</div>'+
+        '<div class="meta"><b>'+h(sch.name)+'</b><span><span data-count="'+cl.length+'">0</span> kelas</span></div>'+
+        '<div class="right" style="font-weight:600;color:var(--accent)" data-count="'+sum+'" data-prefix="Rp ">Rp 0</div></div>';
     });
   }
   return html+'</div>';
@@ -846,7 +944,7 @@ function renderData(){
 
 function renderInfo(){
   var html='<div class="an"><div class="top"><div class="brand"><div class="brand-ico">KK</div><div><b>Info</b><small>Broadcast ke app KasKelas</small></div></div>'+
-    '<div class="rt"><button class="ib" id="btn-help" title="Bantuan" style="width:36px;height:36px;border-radius:50%;background:var(--sf);border:1px solid var(--bd);font-weight:700;color:var(--accent)">?</button></div></div>'+
+    '<div class="rt"></div></div>'+
     connBanner()+
     '<button class="btn pri full" id="btn-ann-add" style="margin-bottom:16px;padding:16px;border-radius:var(--r-lg);display:flex;align-items:center;justify-content:space-between">+ Posting Pengumuman <span>›</span></button>';
   if(!announcements.length){
@@ -877,7 +975,7 @@ function renderProfile(){
   var name=sess.name&&String(sess.name).trim()?sess.name:"Super Admin";
   var initials=(name.replace(/[^A-Za-z0-9]/g,"").slice(0,2)||"KK").toUpperCase();
   return '<div class="an"><div class="top"><div class="brand"><div class="brand-ico">KK</div><div><b>Profil</b><small>Kelola akun &amp; data Anda</small></div></div>'+
-    '<div class="rt"><button class="ib" id="btn-help" title="Bantuan" style="width:36px;height:36px;border-radius:50%;background:var(--sf);border:1px solid var(--bd);font-weight:700;color:var(--accent)">?</button></div></div>'+
+    '<div class="rt"></div></div>'+
     connBanner()+
     '<div class="card" style="padding:18px;margin-bottom:12px">'+
     '<div style="display:flex;gap:14px;align-items:center">'+
@@ -897,11 +995,13 @@ function renderProfile(){
     (getOffQ().length?'<button id="btn-flush"><span class="al-ico">✈</span> Kirim antrian ('+getOffQ().length+') <span class="al-r">›</span></button>':'')+
     '</div>'+
     '<div class="card" style="padding:16px">'+
-    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-family:Fraunces,serif;font-size:15px">Aktivitas selama ini</b><span style="font-size:12px;color:var(--accent);font-weight:600">Lihat semua</span></div>'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-family:Fraunces,serif;font-size:15px">Aktivitas selama ini</b><button type="button" id="btn-audit-all" style="border:0;background:none;font-size:12px;color:var(--accent);font-weight:600;cursor:pointer;font-family:inherit">Lihat semua ›</button></div>'+
     (audit.length
       ? '<div class="timeline">'+audit.map(function(a){
           var d=new Date(a.t);
-          return '<div class="tl-item"><div class="t">'+h(a.msg)+'</div><div class="d">'+d.toLocaleString("id-ID")+'</div></div>';
+          var id=a.id||a.t;
+          return '<div class="tl-item" style="position:relative;padding-right:36px"><div class="t">'+h(a.msg)+'</div><div class="d">'+d.toLocaleString("id-ID")+'</div>'+
+            '<button type="button" data-del-audit="'+h(String(id))+'" style="position:absolute;right:0;top:2px;border:0;background:#fee2e2;color:#dc2626;border-radius:8px;width:28px;height:28px;font-size:12px;cursor:pointer">🗑</button></div>';
         }).join("")+'</div>'
       : '<p style="font-size:13px;color:var(--mu)">Belum ada log.</p>')+
     '</div>'+
@@ -1164,6 +1264,18 @@ function bind(){
     b.onclick=function(){ tab=b.getAttribute("data-tab"); selectedId=null; selectedData=null; lastSnap=""; render(); };
   });
 
+  var btnAudit=$("btn-audit-all");
+  if(btnAudit) btnAudit.onclick=function(e){ e.preventDefault(); openAuditSheet(); };
+  document.querySelectorAll("[data-del-audit]").forEach(function(btn){
+    btn.onclick=function(e){
+      e.preventDefault(); e.stopPropagation();
+      deleteAudit(btn.getAttribute("data-del-audit"));
+      lastSnap=""; render();
+      toast("Aktivitas dihapus");
+    };
+  });
+
+
   var syncBtns=document.querySelectorAll("#btn-sync,#btn-sync2,#qa-sync");
   syncBtns.forEach(function(b){
     if(!b) return;
@@ -1224,7 +1336,6 @@ function bind(){
     if(!code) return toast("Kode tidak ada","er");
     toast("Kode: "+code,"info");
   };
-  var btnHelp=document.querySelectorAll("#btn-help");
   btnHelp.forEach(function(b){ b.onclick=function(){ toast("KasKelas Control v1.0 — Super Admin","info"); }; });
 
   var editSch=$("edit-sch");

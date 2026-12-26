@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kk-control-v1-ui-fix1';
+const CACHE_NAME = 'kk-control-v1-ui-fix3';
 
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 
