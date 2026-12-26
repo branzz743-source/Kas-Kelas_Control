@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kaskelas-control-v1-0-ghost1';
+const CACHE_NAME = 'kk-control-v1-ui-premium';
 
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 
