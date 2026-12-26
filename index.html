@@ -224,6 +224,28 @@ body::before{content:"";position:fixed;top:-80px;right:-60px;width:240px;height:
 .check-row input{width:18px;height:18px;accent-color:var(--accent)}
 .progress{height:4px;background:var(--sf2);border-radius:99px;overflow:hidden;margin-top:8px}
 .progress > i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+
+.statbox{padding:14px 8px;text-align:center}
+.statbox .n{font-size:22px;font-weight:700;font-family:'Fraunces',serif;letter-spacing:-.5px;line-height:1.2}
+.statbox .l{font-size:11.5px;color:var(--mu);margin-top:4px;font-weight:500}
+.stat-ico{width:40px;height:40px;border-radius:12px}
+.stat-ico svg{width:18px;height:18px}
+.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.list-item{border-radius:var(--r-lg)!important;box-shadow:var(--sh-xs)}
+.brand-ico{border-radius:12px!important}
+.top{border-bottom:0!important}
+#nav{border-top:0;box-shadow:0 -4px 20px rgba(44,36,28,.06);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+#nav button{border-radius:14px;padding:10px 4px}
+#nav button.on{background:var(--accent-soft);color:var(--accent-d)}
+.card{border:1px solid var(--bd);box-shadow:var(--sh-sm)}
+.btn.pri{background:linear-gradient(135deg,#c2410c,#92400e);border:0;box-shadow:0 4px 14px rgba(180,83,9,.28)}
+.search{border-radius:var(--r-lg);background:var(--sf);border:1px solid var(--bd);padding:12px 14px}
+.badge.trial{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}
+.badge.on{background:#ecfdf5;color:#16a34a;border:1px solid #a7f3d0}
+.badge.off{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+
+/* premium-match */
 </style>
 </head>
 <body>
@@ -632,31 +654,47 @@ function renderLogin(){
     '<button class="btn pri full" type="submit">Masuk</button></form>'+
     '<p style="font-size:12px;color:var(--mu);margin-top:12px;text-align:center"><button type="button" id="btn-force-setup" style="background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer">Belum punya akun? Setup Super Admin</button></p></div></div>';
 }
+
+function filteredSchools(){
+  var list = schools.slice();
+  if(filterStatus && filterStatus !== "all"){
+    list = list.filter(function(s){ return statusOf(s) === filterStatus; });
+  }
+  var qq = String(q||"").trim().toLowerCase();
+  if(qq){
+    list = list.filter(function(s){
+      var hay = [s.name, s.contact, s.email, s.wa, s.activation_code, s.code, s.activationCode].map(function(x){ return String(x||"").toLowerCase(); }).join(" ");
+      return hay.indexOf(qq) >= 0;
+    });
+  }
+  return list;
+}
+
 function renderHome(){
   var s=stats;
   var log=activityLog.slice(0,6);
   var html='<div class="an">'+
     '<div class="top"><div class="brand"><div class="brand-ico">KK</div><div><b>KasKelas Control</b><small>Super Admin · v1.0</small></div></div>'+
-    '<div class="rt"><button class="ib" id="btn-help" title="Bantuan">?</button></div></div>'+
+    '<div class="rt"><button class="ib" id="btn-help" title="Bantuan" style="width:36px;height:36px;border-radius:50%;background:var(--sf);border:1px solid var(--bd);font-weight:700;color:var(--accent)">?</button></div></div>'+
     connBanner()+
     '<div class="hero"><div style="display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1"><small style="letter-spacing:.06em;text-transform:uppercase;opacity:.8;font-size:11px">Total Uang Terkelola</small><span class="sa-online '+(online?"on":"")+'">'+(online?"Online":"Offline")+'</span></div><div class="big" data-count="'+s.money+'" data-prefix="Rp ">Rp 0</div><div class="meta"><span data-count="'+s.tx+'">0</span> transaksi · <span data-count="'+s.students+'">0</span> siswa</div></div>'+
     '<div class="grid4" style="margin-bottom:10px">'+
-    '<div class="statbox"><div class="stat-ico brown">🏫</div><div class="n" data-count="'+s.schools+'">0</div><div class="l">Sekolah</div></div>'+
-    '<div class="statbox"><div class="stat-ico green">✓</div><div class="n" data-count="'+s.active+'">0</div><div class="l">Aktif</div></div>'+
-    '<div class="statbox"><div class="stat-ico yellow">⏱</div><div class="n" data-count="'+s.trial+'">0</div><div class="l">Trial</div></div>'+
-    '<div class="statbox"><div class="stat-ico red">❚❚</div><div class="n" data-count="'+(s.suspended||0)+'">0</div><div class="l">Ditangguhkan</div></div>'+
+    '<div class="statbox"><div class="stat-ico brown">'+icon("schools")+'</div><div class="n" data-count="'+s.schools+'">0</div><div class="l">Sekolah</div></div>'+
+    '<div class="statbox"><div class="stat-ico green">'+icon("check")+'</div><div class="n" data-count="'+s.active+'">0</div><div class="l">Aktif</div></div>'+
+    '<div class="statbox"><div class="stat-ico yellow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="n" data-count="'+s.trial+'">0</div><div class="l">Trial</div></div>'+
+    '<div class="statbox"><div class="stat-ico red"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></div><div class="n" data-count="'+(s.suspended||0)+'">0</div><div class="l">Ditangguhkan</div></div>'+
     '</div>'+
     '<div class="grid3" style="margin-bottom:16px">'+
-    '<div class="statbox"><div class="stat-ico peach">🏢</div><div class="n">'+s.classes+'</div><div class="l">Kelas</div></div>'+
-    '<div class="statbox"><div class="stat-ico brown">💼</div><div class="n">'+(extraStats.bendahara||0)+'</div><div class="l">Bendahara</div></div>'+
-    '<div class="statbox"><div class="stat-ico brown">👤</div><div class="n">'+(extraStats.walkes||0)+'</div><div class="l">Wali Kelas</div></div>'+
+    '<div class="statbox"><div class="stat-ico peach"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M6 21V8l6-3 6 3v13M10 21v-5h4v5"/></svg></div><div class="n">'+s.classes+'</div><div class="l">Kelas</div></div>'+
+    '<div class="statbox"><div class="stat-ico brown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8h12v3a4 4 0 01-4 4h-4a4 4 0 01-4-4V8z"/><path d="M9 8V6a3 3 0 016 0v2"/><path d="M6 21h12"/></svg></div><div class="n">'+(extraStats.bendahara||0)+'</div><div class="l">Bendahara</div></div>'+
+    '<div class="statbox"><div class="stat-ico brown">'+icon("profile")+'</div><div class="n">'+(extraStats.walkes||0)+'</div><div class="l">Wali Kelas</div></div>'+
     '</div>'+
     '<div class="sep">Aksi cepat</div>'+
     '<div class="qa-grid" style="margin-bottom:18px">'+
-    '<div class="qa-item" id="qa-add"><div class="qi pri">+</div><span>Sekolah Baru</span></div>'+
-    '<div class="qa-item" id="qa-info"><div class="qi">📢</div><span>Posting Info</span></div>'+
-    '<div class="qa-item" id="qa-sync"><div class="qi">↻</div><span>Sinkron Semua</span></div>'+
-    '<div class="qa-item" id="qa-export"><div class="qi">📄</div><span>Export PDF</span></div>'+
+    '<div class="qa-item" id="qa-add"><div class="qi pri">'+icon("plus")+'</div><span>Sekolah Baru</span></div>'+
+    '<div class="qa-item" id="qa-info"><div class="qi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11v2a1 1 0 001 1h2l6 4V6L6 10H4a1 1 0 00-1 1z"/><path d="M16 8.5a4 4 0 010 7"/><path d="M18.5 6a7 7 0 010 12"/></svg></div><span>Posting Info</span></div>'+
+    '<div class="qa-item" id="qa-sync"><div class="qi">'+icon("sync")+'</div><span>Sinkron Semua</span></div>'+
+    '<div class="qa-item" id="qa-export"><div class="qi">'+icon("download")+'</div><span>Export PDF</span></div>'+
     '</div>'+
     '<div class="card" style="padding:16px">'+
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-family:Fraunces,serif;font-size:15px">Aktivitas selama ini</b><button class="ib" id="btn-audit-all" style="font-size:12px;color:var(--accent);width:auto;padding:0 8px;font-weight:600">Lihat semua ›</button></div>';
@@ -724,7 +762,7 @@ function renderSchools(){
 
   var list=filteredSchools();
   var html='<div class="an"><div class="top"><div class="brand"><div class="brand-ico">KK</div><div><b>Sekolah</b><small>Daftar sekolah</small></div></div>'+
-    '<div class="rt"><button class="ib" id="btn-help" title="Bantuan">?</button></div></div>'+
+    '<div class="rt"><button class="ib" id="btn-help" title="Bantuan" style="width:36px;height:36px;border-radius:50%;background:var(--sf);border:1px solid var(--bd);font-weight:700;color:var(--accent)">?</button></div></div>'+
     connBanner()+
     '<button class="btn pri full" id="add-sch" style="margin-bottom:14px;padding:16px;font-size:15px;border-radius:var(--r-lg)">+ Sekolah Baru</button>'+
     '<div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg><input id="sch-q" placeholder="Cari nama, kontak, kode..." value="'+h(q)+'"/></div>'+
@@ -808,7 +846,7 @@ function renderData(){
 
 function renderInfo(){
   var html='<div class="an"><div class="top"><div class="brand"><div class="brand-ico">KK</div><div><b>Info</b><small>Broadcast ke app KasKelas</small></div></div>'+
-    '<div class="rt"><button class="ib" id="btn-help" title="Bantuan">?</button></div></div>'+
+    '<div class="rt"><button class="ib" id="btn-help" title="Bantuan" style="width:36px;height:36px;border-radius:50%;background:var(--sf);border:1px solid var(--bd);font-weight:700;color:var(--accent)">?</button></div></div>'+
     connBanner()+
     '<button class="btn pri full" id="btn-ann-add" style="margin-bottom:16px;padding:16px;border-radius:var(--r-lg);display:flex;align-items:center;justify-content:space-between">+ Posting Pengumuman <span>›</span></button>';
   if(!announcements.length){
@@ -839,7 +877,7 @@ function renderProfile(){
   var name=sess.name&&String(sess.name).trim()?sess.name:"Super Admin";
   var initials=(name.replace(/[^A-Za-z0-9]/g,"").slice(0,2)||"KK").toUpperCase();
   return '<div class="an"><div class="top"><div class="brand"><div class="brand-ico">KK</div><div><b>Profil</b><small>Kelola akun &amp; data Anda</small></div></div>'+
-    '<div class="rt"><button class="ib" id="btn-help" title="Bantuan">?</button></div></div>'+
+    '<div class="rt"><button class="ib" id="btn-help" title="Bantuan" style="width:36px;height:36px;border-radius:50%;background:var(--sf);border:1px solid var(--bd);font-weight:700;color:var(--accent)">?</button></div></div>'+
     connBanner()+
     '<div class="card" style="padding:18px;margin-bottom:12px">'+
     '<div style="display:flex;gap:14px;align-items:center">'+
