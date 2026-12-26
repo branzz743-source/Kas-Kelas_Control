@@ -443,9 +443,12 @@ function rpc(fn, args){
 
 function daysLeft(exp){
   if(!exp) return null;
-  var d=new Date(exp).getTime();
-  if(isNaN(d)) return null;
-  return Math.ceil((d-Date.now())/86400000);
+  // Sisa hari kalender (tanggal lokal) — sama dengan app KasKelas
+  var end=new Date(String(exp).slice(0,10)+"T00:00:00");
+  if(isNaN(end.getTime())) return null;
+  var now=new Date();
+  var today=new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((end-today)/86400000);
 }
 function statusOf(s){
   var st=String(s.status||"trial").toLowerCase();

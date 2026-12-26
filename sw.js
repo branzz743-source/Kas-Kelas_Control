@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kk-control-v1-ui-fix5-20261226';
+const CACHE_NAME = 'kk-control-v1-ui-fix6';
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
