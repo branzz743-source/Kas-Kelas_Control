@@ -262,7 +262,7 @@ body::before{content:"";position:fixed;top:-80px;right:-60px;width:240px;height:
 </style>
 </head>
 <body>
-<div id="splash"><div class="splash-logo">KK</div><div class="splash-title">KasKelas Control</div><div class="splash-sub">Super Admin · v1.0</div></div>
+<div id="splash"><div class="splash-logo">KK</div><div class="splash-title">KasKelas Control</div><div class="splash-sub">Super Admin · v1.0 · build 5</div></div>
 <div id="app"><div style="padding:40px 20px;text-align:center;color:#78716c;font-family:sans-serif"><div style="font-size:22px;font-weight:700;color:#b45309;margin-bottom:8px">KK</div>Memuat Control…</div></div>
 <nav id="nav" style="display:none"><div class="inner">
   <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1V9.5z"/></svg>Home</button>
@@ -276,6 +276,8 @@ body::before{content:"";position:fixed;top:-80px;right:-60px;width:240px;height:
 <script>
 (function(){
 "use strict";
+var btnHelp=[]; // legacy guard — do not remove
+
 
 var SB_URL="https://aiihdvkkfzuplrigrbxb.supabase.co";
 var SB_KEY="sb_publishable_ImEnqWJS10kZ4iSDSNd5Cg_U_496Piz";
@@ -1565,7 +1567,17 @@ function start(){
     });
   }
   if("serviceWorker" in navigator){
-    try{ navigator.serviceWorker.register("./sw.js").catch(function(){}); }catch(e){}
+    try{
+      navigator.serviceWorker.register("./sw.js?v=fix5").then(function(reg){
+        try{ reg.update(); }catch(e){}
+        if(reg.waiting){ try{ reg.waiting.postMessage({type:"SKIP_WAITING"}); }catch(e){} }
+      }).catch(function(){});
+      var reloaded=false;
+      navigator.serviceWorker.addEventListener("controllerchange", function(){
+        if(reloaded) return; reloaded=true;
+        try{ location.reload(); }catch(e){}
+      });
+    }catch(e){}
   }
 }
 start();
