@@ -277,6 +277,7 @@ body::before{content:"";position:fixed;top:-80px;right:-60px;width:240px;height:
 (function(){
 "use strict";
 var btnHelp=[]; // legacy guard — do not remove
+var CLASS_REG_CODE="KK-REG-B7X9M2"; // dibagikan ke bendahara berwenang
 
 
 var SB_URL="https://aiihdvkkfzuplrigrbxb.supabase.co";
@@ -756,7 +757,7 @@ function renderHome(){
     '<div class="qa-item" id="qa-export"><div class="qi">'+icon("download")+'</div><span>Export PDF</span></div>'+
     '</div>'+
     '<div class="card" style="padding:16px">'+
-    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-family:Fraunces,serif;font-size:15px">Aktivitas selama ini</b><button type="button" id="btn-audit-all" style="border:0;background:none;font-size:12px;color:var(--accent);font-weight:600;cursor:pointer;font-family:inherit">Lihat semua ›</button></div>';
+    '<div class="card" style="padding:14px;margin-bottom:14px"><div style="font-size:12px;color:var(--mu);margin-bottom:6px">Kode Daftar Kelas (bagi bendahara)</div><div style="font-family:ui-monospace,monospace;font-weight:700;letter-spacing:.08em;font-size:16px;color:var(--accent)">+CLASS_REG_CODE+</div><div style="font-size:12px;color:var(--tx2);margin-top:8px;line-height:1.45">Wajib diisi saat bendahara menekan Daftarkan Kelas Baru. Jangan sebarkan ke siswa.</div><button type="button" class="btn full" id="copy-reg-code" style="margin-top:10px">Salin kode</button></div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-family:Fraunces,serif;font-size:15px">Aktivitas selama ini</b><button type="button" id="btn-audit-all" style="border:0;background:none;font-size:12px;color:var(--accent);font-weight:600;cursor:pointer;font-family:inherit">Lihat semua ›</button></div>';
   if(log.length){
     html+='<div class="timeline">'+log.map(function(a){
       var d=new Date(a.t||a.time||Date.now());
@@ -1270,6 +1271,8 @@ function bind(){
   });
 
   var btnAudit=$("btn-audit-all");
+  var crc=$("copy-reg-code"); if(crc) crc.onclick=function(){ try{ navigator.clipboard.writeText(CLASS_REG_CODE); toast("Kode disalin"); }catch(e){ toast(CLASS_REG_CODE,"info"); } };
+
   if(btnAudit) btnAudit.onclick=function(e){ e.preventDefault(); openAuditSheet(); };
   document.querySelectorAll("[data-del-audit]").forEach(function(btn){
     btn.onclick=function(e){
