@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kk-control-v1-reg1';
+const CACHE_NAME = 'control-v1-0-regfix';
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
