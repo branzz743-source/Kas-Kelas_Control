@@ -210,6 +210,18 @@ body::before{content:"";position:fixed;top:-80px;right:-60px;width:240px;height:
 .action-list button:last-child{border-bottom:0}
 .action-list button .al-ico{width:32px;height:32px;border-radius:9px;background:var(--sf2);display:grid;place-items:center;color:var(--accent)}
 .action-list button .al-r{margin-left:auto;color:var(--mu)}
+/* Premium layout polish */
+.top{padding:14px 16px 8px;gap:10px}
+.card{border-radius:16px;box-shadow:0 1px 2px rgba(28,25,23,.04),0 8px 24px rgba(28,25,23,.04)}
+.statbox{border-radius:14px;padding:14px 12px}
+.list-item{border-radius:14px;margin-bottom:8px;padding:14px 12px;border:1px solid var(--bd);background:var(--sf);transition:transform .15s ease,box-shadow .15s ease}
+.list-item:active{transform:scale(.98)}
+.hero{border-radius:18px;padding:18px 16px;margin-bottom:14px}
+.sheet{border-radius:22px 22px 0 0}
+.btn.pri{box-shadow:0 4px 14px rgba(180,83,9,.25)}
+.f label{font-size:12px;font-weight:600;color:var(--mu);letter-spacing:.02em;margin-bottom:6px}
+.f input,.f select,.f textarea{border-radius:12px;padding:12px 14px;border:1px solid var(--bd);background:var(--sf2)}
+.money-banner{border-radius:16px;padding:16px}
 .logout-btn{width:100%;padding:14px;border-radius:var(--r);border:1px solid #fecaca;background:#fef2f2;color:#dc2626;font-weight:600;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
 .preview-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:16px;margin-top:12px}
 .chip{border-radius:99px!important;padding:7px 14px!important}
@@ -408,11 +420,11 @@ function openAuditSheet(){
   };
   bg.querySelectorAll("[data-del-audit]").forEach(function(btn){
     btn.onclick=function(){
+      if(!confirm("Hapus aktivitas ini?")) return;
       deleteAudit(btn.getAttribute("data-del-audit"));
       bg.remove();
       openAuditSheet();
       lastSnap="";
-      // soft refresh home activity if visible
       try{ render(); }catch(e){}
       toast("Dihapus");
     };
@@ -693,6 +705,7 @@ function renderLogin(){
       '<div style="text-align:center;font-family:Fraunces,serif;font-size:24px;font-weight:600;margin-bottom:4px">Setup Super Admin</div>'+
       '<div style="text-align:center;color:var(--mu);font-size:13.5px;margin-bottom:24px">Database baru — buat akun admin sekali saja</div>'+
       connBanner()+
+      '<button type="button" id="btn-setup-back" style="background:none;border:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;margin-bottom:12px;padding:0;display:flex;align-items:center;gap:6px">← Kembali</button>'+
       '<div class="card" style="border-radius:var(--r-xl);padding:22px 18px">'+
       '<form id="f-setup">'+
       '<div class="f"><label>Nama</label><input name="name" required placeholder="Nama Anda"/></div>'+
@@ -1093,6 +1106,7 @@ function openSchoolModal(s){
     '<p style="font-size:12px;color:var(--mu);margin:-4px 0 12px">Aktif = sekolah sudah beli, pakai selamanya. Maintenance = biaya server (tanggal di bawah). Ditangguhkan = cloud pause, data tidak dihapus.</p>'+
     '<div class="f"><label id="exp-label">'+(statusOf(s)==="active"||statusOf(s)==="suspended"?"Maintenance lunas sampai":"Trial sampai")+'</label><input name="expires" type="date" value="'+(s.expires?String(s.expires).slice(0,10):(function(){var d=new Date();d.setDate(d.getDate()+14);return d.toISOString().slice(0,10)})())+'"/></div>'+
     '<input type="hidden" name="activationCode" value="'+h(s.activationCode||genCode())+'"/>'+
+    '<div class="f"><label>Logo sekolah (URL gambar)</label><input name="logo" type="url" placeholder="https://.../logo.png" value="'+h(s.logo||s.logo_url||"")+'"/><small style="font-size:11px;color:var(--mu);display:block;margin-top:4px">Hanya Super Admin (Branzz). Logo tampil di header app KK &amp; laporan PDF.</small></div>'+
     '<div class="f"><label>Catatan internal</label><textarea name="notes" placeholder="Catatan SA...">'+h(s.notes||"")+'</textarea></div>'+
     '<div style="display:flex;gap:8px"><button type="button" class="btn full" id="sch-c">Batal</button><button class="btn pri full" type="submit">Simpan</button></div>'+
     '</form></div>';
@@ -1115,13 +1129,14 @@ function openSchoolModal(s){
       p_plan:"standard",
       p_expires:fd.get("expires")||null,
       p_activation_code:fd.get("activationCode"),
-      p_notes:fd.get("notes")||null
+      p_notes:fd.get("notes")||null,
+      p_logo_url:fd.get("logo")||null
     };
     function applyLocal(serverId){
       var obj={
         id:serverId||(isUuid(rawId)?rawId:("local-"+Date.now())),
         name:args.p_name, contact:args.p_contact||"", status:args.p_status, plan:args.p_plan,
-        expires:args.p_expires, notes:args.p_notes||"", activationCode:args.p_activation_code, logo:""
+        expires:args.p_expires, notes:args.p_notes||"", activationCode:args.p_activation_code, logo:args.p_logo_url||""
       };
       var found=false;
       schools=schools.map(function(x){ if(String(x.id)===String(obj.id)){ found=true; return obj; } return x; });
@@ -1265,6 +1280,8 @@ function bind(){
 
   var bfs=$("btn-force-setup");
   if(bfs) bfs.onclick=function(){ needSetup=true; render(); };
+  var bsb=$("btn-setup-back");
+  if(bsb) bsb.onclick=function(){ needSetup=false; render(); };
 
   document.querySelectorAll("#nav button").forEach(function(b){
     b.onclick=function(){ tab=b.getAttribute("data-tab"); selectedId=null; selectedData=null; lastSnap=""; render(); };
@@ -1311,7 +1328,7 @@ function bind(){
   var qaAdd=$("qa-add"), addSch=$("add-sch");
   if(qaAdd) qaAdd.onclick=function(){ openSchoolModal(); };
   if(addSch) addSch.onclick=function(){ openSchoolModal(); };
-  var qaInfo=$("qa-info"), addAnn=$("add-ann");
+  var qaInfo=$("qa-info"), addAnn=$("btn-ann-add")||$("add-ann");
   if(qaInfo) qaInfo.onclick=function(){ tab="info"; lastSnap=""; render(); setTimeout(function(){ openAnnModal(); },50); };
   if(addAnn) addAnn.onclick=function(){ openAnnModal(); };
   var qaExp=$("qa-export"), btnExp=$("btn-export");
@@ -1503,6 +1520,7 @@ function bind(){
 
   var out=$("btn-out");
   if(out) out.onclick=function(){
+    if(!confirm("Keluar dari Super Admin?\nAnda perlu login lagi untuk mengelola sekolah.")) return;
     setSess(null); tab="home"; selectedId=null; selectedData=null; lastSnap="";
     logActivity("Logout");
     render();
